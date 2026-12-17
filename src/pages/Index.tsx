@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { HeroSection } from "@/components/home/HeroSection";
+import { QuickActionsBar } from "@/components/home/QuickActionsBar";
 import { NewsSection } from "@/components/home/NewsSection";
 import { EventsSection } from "@/components/home/EventsSection";
 import { PersonnelSection } from "@/components/home/PersonnelSection";
+import { VillageCommunitySection } from "@/components/home/VillageCommunitySection";
 import { OtopSection } from "@/components/home/OtopSection";
 import { ContactQuickSection } from "@/components/home/ContactQuickSection";
 import { BannerPopup } from "@/components/home/BannerPopup";
@@ -22,9 +24,11 @@ const Index = () => {
   return (
     <SiteLayout>
       <HeroSection />
+      <QuickActionsBar />
       <NewsSection />
-      <EventsSection />
       <PersonnelSection />
+      <VillageCommunitySection />
+      <EventsSection />
       <OtopSection />
       <ContactQuickSection />
       <BannerPopup />

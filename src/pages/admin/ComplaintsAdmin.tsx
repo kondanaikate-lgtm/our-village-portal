@@ -36,6 +36,7 @@ type Status = "pending" | "in_progress" | "resolved" | "rejected";
 
 interface Row {
   id: string;
+  tracking_code: string | null;
   reporter_name: string;
   contact_email: string | null;
   contact_phone: string | null;
@@ -77,7 +78,7 @@ const ComplaintsAdmin = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("complaints")
-      .select("id,reporter_name,contact_email,contact_phone,category,subject,description,location,attachment_url,status,admin_note,resolved_by,resolved_at,created_at")
+      .select("id,tracking_code,reporter_name,contact_email,contact_phone,category,subject,description,location,attachment_url,status,admin_note,resolved_by,resolved_at,created_at")
       .order("created_at", { ascending: false });
     if (error) toast.error("โหลดข้อมูลไม่สำเร็จ: " + error.message);
     setRows((data ?? []) as Row[]);
@@ -90,7 +91,7 @@ const ComplaintsAdmin = () => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       if (filterStatus !== "all" && r.status !== filterStatus) return false;
-      if (q && !`${r.subject} ${r.reporter_name} ${r.description}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.tracking_code ?? ""} ${r.subject} ${r.reporter_name} ${r.description}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [rows, search, filterStatus]);
@@ -151,7 +152,7 @@ const ComplaintsAdmin = () => {
       <div className="flex flex-col sm:flex-row gap-2 rounded-lg border border-border bg-background p-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ค้นหาตามหัวข้อ / ผู้ร้อง" className="pl-9" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ค้นหาตามรหัสติดตาม / หัวข้อ / ผู้ร้อง" className="pl-9" />
         </div>
         <Select value={filterStatus} onValueChange={(v) => setFilterStatus(v as "all" | Status)}>
           <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
@@ -186,6 +187,11 @@ const ComplaintsAdmin = () => {
                 filtered.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell>
+                      {r.tracking_code && (
+                        <div className="text-[11px] font-semibold text-primary tabular-nums mb-0.5">
+                          {r.tracking_code}
+                        </div>
+                      )}
                       <div className="font-medium text-foreground line-clamp-1 max-w-md">{r.subject}</div>
                       <div className="text-xs text-muted-foreground">โดย {r.reporter_name}</div>
                     </TableCell>
@@ -215,6 +221,11 @@ const ComplaintsAdmin = () => {
           </DialogHeader>
           {active && (
             <div className="space-y-4 py-2">
+              {active.tracking_code && (
+                <div className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-primary tabular-nums">
+                  รหัสติดตาม: {active.tracking_code}
+                </div>
+              )}
               <div>
                 <div className="text-xs text-muted-foreground">หัวข้อ</div>
                 <div className="font-semibold text-foreground">{active.subject}</div>

@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Calendar, Eye, Newspaper, Pin, Search } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { SectionHeader } from "@/components/shared/SectionHeader";
+import { ShareMenu } from "@/components/shared/ShareMenu";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import {
   Pagination,
   PaginationContent,
@@ -17,6 +16,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { supabase } from "@/integrations/supabase/client";
+import { buildNewsPath, buildNewsShareUrl } from "@/lib/newsSlug";
 import { cn } from "@/lib/utils";
 
 interface Category {
@@ -139,25 +139,23 @@ const NewsPage = () => {
     <SiteLayout>
       <section className="bg-gradient-primary text-primary-foreground py-12 md:py-16 ribbon-gold">
         <div className="container">
-          <p className="text-xs uppercase tracking-widest text-accent mb-2">ข่าวสารและประกาศ</p>
           <h1 className="font-display font-bold text-3xl md:text-4xl">ข่าวประชาสัมพันธ์</h1>
-          <p className="text-primary-foreground/80 text-sm md:text-base mt-2 max-w-2xl">
-            ติดตามข่าวสาร ประกาศ และความเคลื่อนไหวจากหมู่บ้านแซร์ออ ม.2
+          <p className="text-primary-foreground/85 text-sm md:text-base mt-2 max-w-2xl">
+            ติดตามข่าวสาร ประกาศ และความเคลื่อนไหวจากหมู่บ้านแซร์ออ หมู่ที่ 2
           </p>
         </div>
       </section>
 
       <section className="py-10 md:py-14 bg-background">
         <div className="container">
-          {/* Filters */}
           <div className="flex flex-col gap-4 mb-8">
             <form onSubmit={submitSearch} className="relative max-w-xl">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="ค้นหาข่าว..."
-                className="pl-9"
+                placeholder="ค้นหาหัวข้อข่าว..."
+                className="pl-10 h-11 rounded-xl"
               />
             </form>
 
@@ -165,10 +163,10 @@ const NewsPage = () => {
               <button
                 onClick={() => setParam("cat", null)}
                 className={cn(
-                  "px-3.5 py-1.5 text-sm rounded-full border transition-base",
+                  "px-4 py-2 text-sm font-medium rounded-full border transition-base",
                   categorySlug === "all"
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background border-border text-foreground hover:border-primary",
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : "bg-card border-border text-foreground hover:border-primary",
                 )}
               >
                 ทั้งหมด
@@ -178,10 +176,10 @@ const NewsPage = () => {
                   key={c.id}
                   onClick={() => setParam("cat", c.slug)}
                   className={cn(
-                    "px-3.5 py-1.5 text-sm rounded-full border transition-base",
+                    "px-4 py-2 text-sm font-medium rounded-full border transition-base",
                     categorySlug === c.slug
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background border-border text-foreground hover:border-primary",
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card border-border text-foreground hover:border-primary",
                   )}
                 >
                   {c.name}
@@ -190,15 +188,14 @@ const NewsPage = () => {
             </div>
           </div>
 
-          {/* Results */}
           {loading ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-72 rounded-lg" />
+                <Skeleton key={i} className="h-80 rounded-2xl" />
               ))}
             </div>
           ) : items.length === 0 ? (
-            <Card className="p-12 text-center border-dashed">
+            <Card className="p-12 text-center border-dashed rounded-2xl">
               <Newspaper className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
               <p className="text-sm text-muted-foreground">ไม่พบข่าวที่ตรงกับเงื่อนไข</p>
             </Card>
@@ -206,52 +203,67 @@ const NewsPage = () => {
             <>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((item) => (
-                  <Link key={item.id} to={`/news/${item.slug}`} className="group">
-                    <Card className="overflow-hidden h-full hover:shadow-elegant transition-smooth border-border/60">
-                      <div className="aspect-[16/10] overflow-hidden bg-secondary relative">
-                        {item.thumbnail_url ? (
-                          <img
-                            src={item.thumbnail_url}
-                            alt={item.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover group-hover:scale-105 transition-smooth"
-                          />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center bg-gradient-primary">
-                            <Newspaper className="h-12 w-12 text-accent/60" />
-                          </div>
-                        )}
-                        {item.is_pinned && (
-                          <div className="absolute top-3 left-3 bg-accent text-accent-foreground text-xs px-2 py-1 rounded-full inline-flex items-center gap-1 shadow-md">
-                            <Pin className="h-3 w-3" /> ปักหมุด
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-5">
-                        {item.news_categories && (
-                          <Badge variant="secondary" className="mb-2 bg-accent/15 text-accent-foreground border-accent/30">
-                            {item.news_categories.name}
-                          </Badge>
-                        )}
+                  <Card
+                    key={item.id}
+                    className="overflow-hidden h-full flex flex-col hover:shadow-elegant transition-smooth border-border/70 rounded-2xl group"
+                  >
+                    <Link to={buildNewsPath(item.slug)} className="block aspect-[16/10] overflow-hidden bg-secondary relative">
+                      {item.thumbnail_url ? (
+                        <img
+                          src={item.thumbnail_url}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover group-hover:scale-105 transition-smooth"
+                        />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center bg-gradient-primary">
+                          <Newspaper className="h-12 w-12 text-accent/70" />
+                        </div>
+                      )}
+                      {item.is_pinned && (
+                        <div className="absolute top-3 left-3 bg-accent text-accent-foreground text-xs font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1 shadow-md">
+                          <Pin className="h-3 w-3" /> ปักหมุด
+                        </div>
+                      )}
+                    </Link>
+                    <div className="p-5 flex-1 flex flex-col">
+                      {item.news_categories && (
+                        <Badge variant="secondary" className="w-fit mb-2 bg-secondary text-primary border-0">
+                          {item.news_categories.name}
+                        </Badge>
+                      )}
+                      <Link to={buildNewsPath(item.slug)} className="block">
                         <h3 className="font-display font-semibold text-base md:text-lg leading-snug mb-2 line-clamp-2 group-hover:text-primary transition-base">
                           {item.title}
                         </h3>
-                        {item.excerpt && (
-                          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{item.excerpt}</p>
-                        )}
-                        <div className="flex items-center gap-4 text-xs text-muted-foreground pt-3 border-t border-border">
+                      </Link>
+                      {item.excerpt && (
+                        <p className="text-sm text-muted-foreground line-clamp-2 mb-4 flex-1">
+                          {item.excerpt}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground pt-3 mt-auto border-t border-border">
+                        <div className="flex items-center gap-3">
                           <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
+                            <Calendar className="h-3.5 w-3.5" />
                             {formatThaiDate(item.published_at || item.created_at)}
                           </span>
-                          <span className="flex items-center gap-1">
-                            <Eye className="h-3 w-3" />
+                          <span className="flex items-center gap-1 tabular-nums">
+                            <Eye className="h-3.5 w-3.5" />
                             {item.view_count.toLocaleString("th-TH")}
                           </span>
                         </div>
+                        <ShareMenu
+                          url={buildNewsShareUrl(item.slug)}
+                          title={item.title}
+                          excerpt={item.excerpt}
+                          iconOnly
+                          variant="ghost"
+                          className="h-8 w-8 text-muted-foreground hover:text-primary"
+                        />
                       </div>
-                    </Card>
-                  </Link>
+                    </div>
+                  </Card>
                 ))}
               </div>
 

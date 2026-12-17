@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
+import { AdminNotificationBell, useComplaintAlertCounts } from "@/components/admin/AdminNotificationBell";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -39,7 +40,13 @@ const NAV = [
   { to: "/admin/audit-logs", label: "บันทึกการใช้งาน", icon: ScrollText },
 ];
 
-const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => (
+const SidebarContent = ({
+  onNavigate,
+  activeComplaintsCount = 0,
+}: {
+  onNavigate?: () => void;
+  activeComplaintsCount?: number;
+}) => (
   <div className="flex flex-col h-full">
     <Link
       to="/admin"
@@ -70,7 +77,12 @@ const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => (
               }
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{label}</span>
+              <span className="truncate flex-1">{label}</span>
+              {to === "/admin/complaints" && activeComplaintsCount > 0 && (
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-destructive text-destructive-foreground text-[11px] font-bold flex items-center justify-center tabular-nums">
+                  {activeComplaintsCount}
+                </span>
+              )}
             </NavLink>
           </li>
         ))}
@@ -83,6 +95,7 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
   const [open, setOpen] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const alerts = useComplaintAlertCounts();
 
   const handleSignOut = async () => {
     await signOut();
@@ -94,7 +107,7 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
     <div className="min-h-screen bg-secondary/30 flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 bg-background border-r border-border flex-col sticky top-0 h-screen">
-        <SidebarContent />
+        <SidebarContent activeComplaintsCount={alerts.activeCount} />
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -112,7 +125,10 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
                   <SheetHeader className="sr-only">
                     <SheetTitle>เมนูจัดการเว็บไซต์</SheetTitle>
                   </SheetHeader>
-                  <SidebarContent onNavigate={() => setOpen(false)} />
+                  <SidebarContent
+                    onNavigate={() => setOpen(false)}
+                    activeComplaintsCount={alerts.activeCount}
+                  />
                 </SheetContent>
               </Sheet>
               <Link to="/" className="text-sm text-muted-foreground hover:text-primary">
@@ -121,6 +137,13 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
             </div>
 
             <div className="flex items-center gap-3">
+              <AdminNotificationBell
+                rows={alerts.rows}
+                counts={alerts.counts}
+                activeCount={alerts.activeCount}
+                loading={alerts.loading}
+                onRefresh={alerts.refresh}
+              />
               <div className="hidden sm:block text-right">
                 <div className="text-xs text-muted-foreground">เข้าสู่ระบบในชื่อ</div>
                 <div className="text-sm font-medium text-foreground truncate max-w-[200px]">

@@ -1,4 +1,5 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface SectionHeaderProps {
   eyebrow?: string;
@@ -6,36 +7,42 @@ interface SectionHeaderProps {
   description?: string;
   action?: ReactNode;
   align?: "left" | "center";
+  tone?: "light" | "dark";
 }
 
 export const SectionHeader = ({
-  eyebrow,
   title,
   description,
   action,
   align = "left",
+  tone = "light",
 }: SectionHeaderProps) => {
   const alignClass = align === "center" ? "text-center mx-auto" : "text-left";
+  const isDark = tone === "dark";
 
   return (
-    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 md:mb-10">
-      <div className={`max-w-2xl ${alignClass}`}>
-        {eyebrow && (
-          <div
-            className={`inline-flex items-center gap-2 mb-3 ${align === "center" ? "justify-center" : ""}`}
-          >
-            <span className="h-0.5 w-8 bg-accent" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-accent">
-              {eyebrow}
-            </span>
-            <span className="h-0.5 w-8 bg-accent" />
-          </div>
-        )}
-        <h2 className="font-display font-bold text-2xl md:text-3xl lg:text-4xl text-foreground mb-2 text-balance">
+    <div
+      className={cn(
+        "flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-10",
+        align === "center" && "md:flex-col md:items-center",
+      )}
+    >
+      <div className={cn("max-w-2xl", alignClass)}>
+        <h2
+          className={cn(
+            "font-display font-bold text-2xl sm:text-3xl lg:text-4xl tracking-tight text-balance leading-tight",
+            isDark ? "text-primary-foreground" : "text-foreground",
+          )}
+        >
           {title}
         </h2>
         {description && (
-          <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+          <p
+            className={cn(
+              "text-sm sm:text-base mt-2.5 leading-relaxed",
+              isDark ? "text-primary-foreground/85" : "text-muted-foreground",
+            )}
+          >
             {description}
           </p>
         )}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2F104C"/>
+      <stop offset="55%" stop-color="#582482"/>
+      <stop offset="100%" stop-color="#7A32AE"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7CF5B"/>
+      <stop offset="100%" stop-color="#D99B1E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="204" stroke="url(#gold)" stroke-width="14" opacity="0.9"/>
+  <circle cx="256" cy="256" r="176" stroke="url(#gold)" stroke-width="4" opacity="0.45"/>
+  <text x="256" y="316" text-anchor="middle" fill="url(#gold)" font-family="Prompt, Sarabun, sans-serif" font-weight="800" font-size="220">๒</text>
+</svg>

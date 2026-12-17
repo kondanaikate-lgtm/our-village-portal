@@ -1,0 +1,20 @@
+{
+  "name": "หมู่บ้านแซร์ออ หมู่ที่ 2 | เว็บไซต์ทางการ",
+  "short_name": "บ้านแซร์ออ ม.2",
+  "description": "ศูนย์รวมข่าวสาร บริการประชาชน แจ้งเหตุฉุกเฉิน และความเคลื่อนไหวหมู่บ้านแซร์ออ หมู่ที่ 2 ต.แซร์ออ อ.วัฒนานคร จ.สระแก้ว",
+  "lang": "th",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fcf9f4",
+  "theme_color": "#4b1e73",
+  "icons": [
+    {
+      "src": "/icon-village.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

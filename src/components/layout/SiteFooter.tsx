@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Facebook, MessageCircle } from "lucide-react";
 import { SITE_INFO } from "@/config/site";
 import { useSiteSettings } from "@/hooks/use-site-settings";
 import { useVillageInfo } from "@/hooks/use-village-info";
+import { sanitizeRichHtml } from "@/lib/sanitizeHtml";
 import { cn } from "@/lib/utils";
 
 const FOOTER_KEYS = ["footer-about", "contact-info"];
@@ -47,7 +48,7 @@ export const SiteFooter = () => {
             {aboutText ? (
               <div
                 className={cn("text-sm text-primary-foreground/80 leading-relaxed mb-4 max-w-md prose-footer", settings.footerAlign === "center" && "mx-auto")}
-                dangerouslySetInnerHTML={{ __html: aboutText }}
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(aboutText) }}
               />
             ) : (
               <p className={cn("text-sm text-primary-foreground/80 leading-relaxed mb-4 max-w-md", settings.footerAlign === "center" && "mx-auto")}>

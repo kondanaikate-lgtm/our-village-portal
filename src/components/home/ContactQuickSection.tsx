@@ -1,104 +1,119 @@
 import { Link } from "react-router-dom";
-import { Phone, MapPin, MessageSquareWarning, FileText, Calendar, HelpCircle } from "lucide-react";
+import {
+  Calendar,
+  FileText,
+  HelpCircle,
+  MapPin,
+  MessageSquareWarning,
+  Phone,
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ScrollReveal } from "@/components/shared/ScrollReveal";
+import { VillageMapCard } from "@/components/shared/VillageMapCard";
+import { useThemeConfig } from "@/contexts/ThemeConfigContext";
 import { SITE_INFO } from "@/config/site";
 
 const QUICK_LINKS = [
   {
     icon: MessageSquareWarning,
     title: "ร้องเรียน / ร้องทุกข์",
-    description: "แจ้งปัญหาในชุมชนถึงผู้ใหญ่บ้าน",
+    description: "แจ้งปัญหาไฟฟ้า ประปา ถนน หรือเรื่องด่วนถึงผู้ใหญ่บ้าน",
     href: "/complaints",
   },
   {
     icon: FileText,
     title: "เอกสารดาวน์โหลด",
-    description: "เอกสารคำร้องและหนังสือต่างๆ",
+    description: "แบบฟอร์มคำร้องและหนังสือประกาศสำคัญของหมู่บ้าน",
     href: "/services/documents",
   },
   {
     icon: Calendar,
     title: "ปฏิทินกิจกรรม",
-    description: "ดูกิจกรรมและงานสำคัญของหมู่บ้าน",
+    description: "ตรวจสอบกำหนดการประชุม งานบุญ และกิจกรรมชุมชน",
     href: "/events",
   },
   {
     icon: HelpCircle,
     title: "คำถามที่พบบ่อย",
-    description: "คำตอบสำหรับคำถามทั่วไป",
+    description: "รวมคำตอบสำหรับบริการและการติดต่อในชีวิตประจำวัน",
     href: "/faq",
   },
 ];
 
 export const ContactQuickSection = () => {
-  return (
-    <section className="py-16 md:py-20 bg-gradient-section">
-      <div className="container">
-        <div className="grid gap-8 lg:grid-cols-5">
-          {/* Contact card — gold gradient */}
-          <Card className="lg:col-span-2 p-8 bg-gradient-primary text-primary-foreground border-0 shadow-elegant relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-accent/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            <div className="relative">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/20 mb-4">
-                <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-                <span className="text-xs text-accent font-medium">
-                  ติดต่อด่วน 24 ชม.
-                </span>
-              </div>
-              <h2 className="font-display font-bold text-2xl md:text-3xl mb-2 text-balance">
-                ผู้ใหญ่บ้านพร้อมรับฟัง
-              </h2>
-              <p className="text-sm text-primary-foreground/80 mb-6 leading-relaxed">
-                ติดต่อ {SITE_INFO.headman.name} ผู้ใหญ่บ้าน หมู่ที่ 2 บ้านแซร์ออ ได้ตลอดเวลาทำการ
-              </p>
+  const { mapConfig } = useThemeConfig();
 
-              <div className="space-y-3 mb-6">
-                <a
-                  href={`tel:${SITE_INFO.headman.phoneRaw}`}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-primary-foreground/10 hover:bg-accent/20 transition-base"
-                >
-                  <div className="h-10 w-10 rounded-full bg-accent flex items-center justify-center text-accent-foreground shrink-0">
-                    <Phone className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs text-primary-foreground/70">
-                      โทรศัพท์
+  return (
+    <section className="py-14 md:py-20 bg-background">
+      <div className="container space-y-10">
+        <div className="grid gap-8 lg:grid-cols-5 items-stretch">
+          {/* Contact card */}
+          <ScrollReveal className="lg:col-span-2 flex">
+            <Card className="w-full p-7 sm:p-8 bg-gradient-primary text-primary-foreground border-0 rounded-3xl shadow-elegant relative overflow-hidden flex flex-col justify-between">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 right-0 w-44 h-44 bg-accent/15 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"
+              />
+              <div className="relative">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/20 border border-accent/35 mb-4">
+                  <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+                  <span className="text-xs text-accent font-semibold">
+                    สายด่วนหมู่บ้าน
+                  </span>
+                </div>
+                <h2 className="font-display font-bold text-2xl sm:text-3xl mb-2 text-balance">
+                  ผู้ใหญ่บ้านพร้อมรับฟังทุกเรื่อง
+                </h2>
+                <p className="text-sm text-primary-foreground/85 mb-6 leading-relaxed">
+                  ติดต่อ {SITE_INFO.headman.name} {SITE_INFO.headman.position} บ้านแซร์ออ ได้โดยตรง
+                </p>
+
+                <div className="space-y-3 mb-6">
+                  <a
+                    href={`tel:${SITE_INFO.headman.phoneRaw}`}
+                    className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-primary-foreground/10 hover:bg-accent/20 border border-primary-foreground/10 transition-base"
+                  >
+                    <div className="h-11 w-11 rounded-xl bg-accent flex items-center justify-center text-accent-foreground shrink-0 shadow-sm">
+                      <Phone className="h-5 w-5" />
                     </div>
-                    <div className="font-display font-semibold text-base text-accent">
-                      {SITE_INFO.headman.phone}
+                    <div className="min-w-0">
+                      <div className="text-xs text-primary-foreground/75">
+                        เบอร์โทรศัพท์ผู้ใหญ่บ้าน
+                      </div>
+                      <div className="font-display font-bold text-lg text-accent tabular-nums">
+                        {SITE_INFO.headman.phone}
+                      </div>
                     </div>
-                  </div>
-                </a>
-                <div className="flex items-start gap-3 p-3 rounded-lg bg-primary-foreground/10">
-                  <div className="h-10 w-10 rounded-full bg-accent flex items-center justify-center text-accent-foreground shrink-0">
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs text-primary-foreground/70">
-                      ที่อยู่
+                  </a>
+                  <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-primary-foreground/10 border border-primary-foreground/10">
+                    <div className="h-11 w-11 rounded-xl bg-accent flex items-center justify-center text-accent-foreground shrink-0 shadow-sm">
+                      <MapPin className="h-5 w-5" />
                     </div>
-                    <div className="text-sm leading-snug">
-                      {SITE_INFO.fullAddress}
+                    <div className="min-w-0">
+                      <div className="text-xs text-primary-foreground/75">ที่ตั้งหมู่บ้าน</div>
+                      <div className="text-sm leading-snug text-primary-foreground/95">
+                        {SITE_INFO.fullAddress}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <Button asChild variant="hero" className="w-full sm:w-auto">
-                <Link to="/contact">ดูข้อมูลติดต่อทั้งหมด</Link>
+              <Button asChild variant="hero" className="w-full sm:w-auto rounded-xl relative">
+                <Link to="/contact">ดูช่องทางติดต่อทั้งหมด</Link>
               </Button>
-            </div>
-          </Card>
+            </Card>
+          </ScrollReveal>
 
           {/* Quick links grid */}
-          <div className="lg:col-span-3">
+          <ScrollReveal className="lg:col-span-3 flex flex-col justify-center" delayMs={80}>
             <div className="mb-6">
-              <h2 className="font-display font-bold text-2xl md:text-3xl text-foreground mb-2">
-                บริการประชาชน
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-foreground mb-2">
+                บริการประชาชนออนไลน์
               </h2>
-              <p className="text-sm text-muted-foreground">
-                เข้าถึงบริการต่างๆ ของหมู่บ้านได้สะดวก รวดเร็ว
+              <p className="text-sm sm:text-base text-muted-foreground">
+                เลือกบริการที่ต้องการได้ทันที สะดวก รวดเร็ว ใช้งานง่ายทั้งบนมือถือและคอมพิวเตอร์
               </p>
             </div>
 
@@ -107,16 +122,16 @@ export const ContactQuickSection = () => {
                 const Icon = link.icon;
                 return (
                   <Link key={link.href} to={link.href} className="group">
-                    <Card className="p-5 h-full hover:shadow-md hover:border-accent/40 transition-base border-border/60">
-                      <div className="flex items-start gap-3">
-                        <div className="h-11 w-11 rounded-lg bg-accent/15 group-hover:bg-accent group-hover:text-accent-foreground flex items-center justify-center shrink-0 transition-base">
-                          <Icon className="h-5 w-5 text-accent group-hover:text-accent-foreground" />
+                    <Card className="p-5 h-full rounded-2xl hover:shadow-md hover:border-accent/60 hover:-translate-y-0.5 transition-smooth border-border/80">
+                      <div className="flex items-start gap-3.5">
+                        <div className="h-12 w-12 rounded-xl bg-secondary group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center shrink-0 transition-smooth">
+                          <Icon className="h-5 w-5 text-primary group-hover:text-accent" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-display font-semibold text-base text-foreground group-hover:text-primary transition-base mb-1">
+                          <h3 className="font-display font-bold text-base text-foreground group-hover:text-primary transition-base mb-1">
                             {link.title}
                           </h3>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
+                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                             {link.description}
                           </p>
                         </div>
@@ -126,8 +141,25 @@ export const ContactQuickSection = () => {
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
         </div>
+
+        {/* Google Maps Feature (Editable from SettingsAdmin) */}
+        {mapConfig.showOnHome && (
+          <ScrollReveal delayMs={120}>
+            <div className="space-y-4">
+              <div>
+                <h2 className="font-display font-bold text-2xl sm:text-3xl text-foreground">
+                  แผนที่ตั้งหมู่บ้านและเส้นทางนำทาง
+                </h2>
+                <p className="text-sm sm:text-base text-muted-foreground mt-1">
+                  ดูตำแหน่งพิกัดจริงของหมู่บ้านแซร์ออ หมู่ที่ 2 หรือกดเปิดนำทางผ่าน Google Maps ได้ทันที
+                </p>
+              </div>
+              <VillageMapCard config={mapConfig} />
+            </div>
+          </ScrollReveal>
+        )}
       </div>
     </section>
   );

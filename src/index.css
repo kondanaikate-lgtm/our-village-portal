@@ -6,107 +6,283 @@
 
 /* ==========================================
    เว็บไซต์หมู่บ้านแซร์ออ ม.2 — Design System
-   ธีม: น้ำเงินกรมท่า + ทองอ่อน (สุภาพแบบราชการ)
-   ทุกสีเป็น HSL — ห้าม hardcode ใน components
+   ค่าเริ่มต้น: ม่วง-ทอง (Royal Purple & Warm Gold)
+   รองรับการสลับธีมตามเทศกาลผ่าน [data-festival-theme]
 ========================================== */
 
 @layer base {
-  :root {
-    /* === Surfaces === */
-    --background: 40 30% 98%;          /* ขาวอมครีม */
-    --foreground: 215 35% 15%;         /* น้ำเงินเข้มสำหรับตัวอักษร */
+  :root,
+  :root[data-festival-theme="purple-gold"] {
+    /* === Surfaces: ครีมอุ่นสว่าง สบายตาทุกวัย === */
+    --background: 38 35% 98%;
+    --foreground: 274 36% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 215 35% 15%;
+    --card-foreground: 274 36% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 215 35% 15%;
+    --popover-foreground: 274 36% 14%;
 
-    /* === Brand: น้ำเงินกรมท่า === */
-    --primary: 215 65% 22%;            /* น้ำเงินกรมท่าเข้ม */
-    --primary-foreground: 40 30% 98%;
-    --primary-glow: 215 70% 35%;       /* น้ำเงินสว่างขึ้น สำหรับ gradient */
-    --primary-deep: 215 75% 15%;       /* น้ำเงินเข้มสุด */
+    /* === Brand: ม่วงรอยัล (Royal Purple) === */
+    --primary: 274 56% 30%;
+    --primary-foreground: 40 40% 98%;
+    --primary-glow: 278 58% 44%;
+    --primary-deep: 275 66% 18%;
 
-    /* === Accent: ทอง === */
-    --accent: 42 75% 52%;              /* ทองอ่อน */
-    --accent-foreground: 215 75% 15%;
-    --accent-glow: 45 85% 65%;         /* ทองสว่าง */
-    --gold: 42 75% 52%;
-    --gold-foreground: 215 75% 15%;
+    /* === Accent: ทองอำพัน (Warm Gold) === */
+    --accent: 42 84% 52%;
+    --accent-foreground: 275 68% 15%;
+    --accent-glow: 45 92% 66%;
+    --gold: 42 84% 52%;
+    --gold-foreground: 275 68% 15%;
 
-    /* === Secondary: ครีม/เบจ === */
-    --secondary: 40 35% 94%;
-    --secondary-foreground: 215 50% 20%;
+    /* === Community Fresh Accent === */
+    --community: 158 58% 36%;
+    --community-foreground: 0 0% 100%;
 
-    --muted: 40 25% 92%;
-    --muted-foreground: 215 15% 40%;
+    /* === Secondary: ลาเวนเดอร์ครีมอ่อน === */
+    --secondary: 276 28% 94%;
+    --secondary-foreground: 274 48% 22%;
+
+    --muted: 274 18% 92%;
+    --muted-foreground: 274 16% 38%;
 
     /* === Status === */
-    --destructive: 0 70% 50%;
+    --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
-    --success: 145 60% 38%;
+    --success: 152 60% 36%;
     --success-foreground: 0 0% 100%;
-    --warning: 35 90% 50%;
-    --warning-foreground: 215 75% 15%;
-    --info: 200 75% 45%;
+    --warning: 36 92% 50%;
+    --warning-foreground: 275 68% 15%;
+    --info: 205 78% 45%;
     --info-foreground: 0 0% 100%;
 
     /* === Form === */
-    --border: 215 20% 88%;
-    --input: 215 20% 88%;
-    --ring: 215 65% 22%;
+    --border: 274 18% 87%;
+    --input: 274 18% 85%;
+    --ring: 274 56% 32%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
     /* === Gradients === */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)) 50%, hsl(var(--primary-glow)));
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary-deep)), hsl(var(--primary)) 52%, hsl(var(--primary-glow)));
     --gradient-gold: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-glow)));
-    --gradient-hero: linear-gradient(180deg, hsl(215 75% 15% / 0.55) 0%, hsl(215 75% 15% / 0.75) 100%);
+    --gradient-hero: linear-gradient(125deg, hsl(var(--primary-deep) / 0.9) 0%, hsl(var(--primary) / 0.78) 55%, hsl(var(--primary-deep) / 0.88) 100%);
     --gradient-section: linear-gradient(180deg, hsl(var(--background)), hsl(var(--secondary)));
 
-    /* === Shadows (น้ำเงิน tint) === */
-    --shadow-sm: 0 1px 2px 0 hsl(215 50% 15% / 0.05);
-    --shadow-md: 0 4px 12px -2px hsl(215 50% 15% / 0.1);
-    --shadow-lg: 0 12px 32px -8px hsl(215 50% 15% / 0.18);
-    --shadow-gold: 0 8px 24px -8px hsl(var(--accent) / 0.45);
-    --shadow-elegant: 0 20px 50px -12px hsl(var(--primary) / 0.25);
+    /* === Shadows (tinted from primary) === */
+    --shadow-sm: 0 2px 6px -1px hsl(var(--primary-deep) / 0.06);
+    --shadow-md: 0 6px 18px -4px hsl(var(--primary-deep) / 0.12);
+    --shadow-lg: 0 14px 36px -10px hsl(var(--primary-deep) / 0.2);
+    --shadow-gold: 0 10px 26px -8px hsl(var(--accent) / 0.45);
+    --shadow-elegant: 0 20px 48px -14px hsl(var(--primary-deep) / 0.24);
 
     /* === Transitions === */
-    --transition-base: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-smooth: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 
     /* === Sidebar === */
+    --sidebar-background: 275 62% 22%;
+    --sidebar-foreground: 40 35% 98%;
+    --sidebar-primary: 42 84% 52%;
+    --sidebar-primary-foreground: 275 68% 15%;
+    --sidebar-accent: 274 46% 32%;
+    --sidebar-accent-foreground: 40 35% 98%;
+    --sidebar-border: 274 38% 32%;
+    --sidebar-ring: 42 84% 52%;
+  }
+
+  /* === น้ำเงินกรมท่า-ทอง (สุภาพราชการ) === */
+  :root[data-festival-theme="navy-gold"] {
+    --background: 40 30% 98%;
+    --foreground: 215 35% 15%;
+    --primary: 215 65% 22%;
+    --primary-glow: 215 70% 36%;
+    --primary-deep: 215 75% 14%;
+    --accent: 42 78% 52%;
+    --accent-foreground: 215 75% 15%;
+    --accent-glow: 45 88% 65%;
+    --gold: 42 78% 52%;
+    --gold-foreground: 215 75% 15%;
+    --secondary: 40 32% 94%;
+    --secondary-foreground: 215 50% 20%;
+    --muted: 215 18% 92%;
+    --muted-foreground: 215 16% 38%;
+    --border: 215 20% 87%;
+    --input: 215 20% 85%;
+    --ring: 215 65% 24%;
     --sidebar-background: 215 65% 22%;
-    --sidebar-foreground: 40 30% 98%;
-    --sidebar-primary: 42 75% 52%;
-    --sidebar-primary-foreground: 215 75% 15%;
     --sidebar-accent: 215 50% 30%;
-    --sidebar-accent-foreground: 40 30% 98%;
     --sidebar-border: 215 40% 30%;
-    --sidebar-ring: 42 75% 52%;
+  }
+
+  /* === ปีใหม่ / คริสต์มาส (แดงเบอร์กันดี-ทอง-เขียวสน) === */
+  :root[data-festival-theme="new-year"] {
+    --background: 34 40% 98%;
+    --foreground: 350 38% 15%;
+    --primary: 350 68% 32%;
+    --primary-glow: 352 72% 44%;
+    --primary-deep: 350 74% 20%;
+    --accent: 43 88% 54%;
+    --accent-foreground: 350 74% 15%;
+    --accent-glow: 46 95% 68%;
+    --gold: 43 88% 54%;
+    --gold-foreground: 350 74% 15%;
+    --community: 152 60% 30%;
+    --secondary: 36 42% 94%;
+    --secondary-foreground: 350 52% 24%;
+    --muted: 34 22% 91%;
+    --muted-foreground: 350 16% 38%;
+    --border: 350 18% 86%;
+    --input: 350 18% 84%;
+    --ring: 350 68% 32%;
+    --sidebar-background: 350 70% 24%;
+    --sidebar-accent: 350 54% 34%;
+    --sidebar-border: 350 44% 34%;
+  }
+
+  /* === เทศกาลสงกรานต์ (ฟ้าคราม-เขียวมรกต-ทอง) === */
+  :root[data-festival-theme="songkran"] {
+    --background: 194 45% 98%;
+    --foreground: 198 46% 14%;
+    --primary: 195 82% 30%;
+    --primary-glow: 192 80% 42%;
+    --primary-deep: 198 86% 19%;
+    --accent: 42 90% 54%;
+    --accent-foreground: 198 80% 14%;
+    --accent-glow: 46 95% 67%;
+    --gold: 42 90% 54%;
+    --gold-foreground: 198 80% 14%;
+    --community: 166 64% 36%;
+    --secondary: 192 42% 93%;
+    --secondary-foreground: 196 60% 22%;
+    --muted: 194 24% 91%;
+    --muted-foreground: 198 18% 38%;
+    --border: 195 24% 86%;
+    --input: 195 24% 84%;
+    --ring: 195 82% 32%;
+    --sidebar-background: 196 80% 23%;
+    --sidebar-accent: 195 62% 32%;
+    --sidebar-border: 195 50% 32%;
+  }
+
+  /* === เทศกาลลอยกระทง (น้ำเงินราตรี-ทองโคมไฟ) === */
+  :root[data-festival-theme="loy-krathong"] {
+    --background: 230 35% 98%;
+    --foreground: 228 45% 14%;
+    --primary: 228 58% 24%;
+    --primary-glow: 234 56% 38%;
+    --primary-deep: 228 68% 14%;
+    --accent: 38 92% 54%;
+    --accent-foreground: 228 68% 14%;
+    --accent-glow: 44 96% 68%;
+    --gold: 38 92% 54%;
+    --gold-foreground: 228 68% 14%;
+    --secondary: 230 32% 94%;
+    --secondary-foreground: 228 52% 22%;
+    --muted: 228 20% 91%;
+    --muted-foreground: 228 16% 38%;
+    --border: 228 22% 86%;
+    --input: 228 22% 84%;
+    --ring: 228 58% 26%;
+    --sidebar-background: 228 64% 18%;
+    --sidebar-accent: 228 48% 28%;
+    --sidebar-border: 228 40% 28%;
+  }
+
+  /* === วันพ่อ / วันสำคัญ (เหลือง-ทอง) === */
+  :root[data-festival-theme="royal-yellow"] {
+    --background: 45 48% 98%;
+    --foreground: 36 46% 14%;
+    --primary: 40 82% 28%;
+    --primary-glow: 42 84% 40%;
+    --primary-deep: 38 86% 18%;
+    --accent: 46 95% 54%;
+    --accent-foreground: 38 86% 14%;
+    --accent-glow: 48 98% 68%;
+    --gold: 46 95% 54%;
+    --gold-foreground: 38 86% 14%;
+    --secondary: 45 48% 93%;
+    --secondary-foreground: 38 66% 22%;
+    --muted: 42 26% 91%;
+    --muted-foreground: 38 20% 36%;
+    --border: 42 26% 85%;
+    --input: 42 26% 83%;
+    --ring: 40 82% 30%;
+    --sidebar-background: 38 82% 22%;
+    --sidebar-accent: 40 66% 32%;
+    --sidebar-border: 40 52% 32%;
+  }
+
+  /* === วันแม่แห่งชาติ (ฟ้า-ทอง) === */
+  :root[data-festival-theme="mother-day"] {
+    --background: 206 55% 98%;
+    --foreground: 210 46% 15%;
+    --primary: 208 74% 36%;
+    --primary-glow: 204 82% 48%;
+    --primary-deep: 210 80% 23%;
+    --accent: 42 82% 54%;
+    --accent-foreground: 210 80% 15%;
+    --accent-glow: 45 92% 68%;
+    --gold: 42 82% 54%;
+    --gold-foreground: 210 80% 15%;
+    --secondary: 206 52% 93%;
+    --secondary-foreground: 210 62% 24%;
+    --muted: 206 26% 91%;
+    --muted-foreground: 210 18% 38%;
+    --border: 206 28% 86%;
+    --input: 206 28% 84%;
+    --ring: 208 74% 36%;
+    --sidebar-background: 210 76% 26%;
+    --sidebar-accent: 208 62% 36%;
+    --sidebar-border: 208 50% 36%;
+  }
+
+  /* === ไว้อาลัย / สำรวม (ขาว-ดำ-เทาเข้ม) === */
+  :root[data-festival-theme="mourning"] {
+    --background: 220 10% 97%;
+    --foreground: 220 14% 12%;
+    --primary: 220 10% 18%;
+    --primary-glow: 220 8% 30%;
+    --primary-deep: 220 12% 10%;
+    --accent: 220 8% 62%;
+    --accent-foreground: 220 14% 10%;
+    --accent-glow: 220 10% 74%;
+    --gold: 220 8% 62%;
+    --gold-foreground: 220 14% 10%;
+    --community: 220 10% 32%;
+    --secondary: 220 10% 92%;
+    --secondary-foreground: 220 12% 20%;
+    --muted: 220 8% 90%;
+    --muted-foreground: 220 8% 38%;
+    --border: 220 10% 84%;
+    --input: 220 10% 82%;
+    --ring: 220 10% 24%;
+    --sidebar-background: 220 12% 14%;
+    --sidebar-accent: 220 10% 24%;
+    --sidebar-border: 220 10% 24%;
   }
 
   .dark {
-    --background: 215 50% 8%;
+    --background: 275 40% 8%;
     --foreground: 40 30% 96%;
-    --card: 215 45% 12%;
+    --card: 275 36% 12%;
     --card-foreground: 40 30% 96%;
-    --popover: 215 45% 12%;
+    --popover: 275 36% 12%;
     --popover-foreground: 40 30% 96%;
-    --primary: 42 75% 55%;
-    --primary-foreground: 215 75% 10%;
-    --primary-glow: 45 85% 65%;
-    --primary-deep: 42 80% 45%;
-    --accent: 42 75% 55%;
-    --accent-foreground: 215 75% 10%;
-    --secondary: 215 40% 18%;
+    --primary: 42 80% 55%;
+    --primary-foreground: 275 68% 12%;
+    --primary-glow: 45 90% 66%;
+    --primary-deep: 42 82% 45%;
+    --accent: 42 80% 55%;
+    --accent-foreground: 275 68% 12%;
+    --secondary: 275 32% 18%;
     --secondary-foreground: 40 30% 96%;
-    --muted: 215 35% 16%;
-    --muted-foreground: 40 15% 70%;
-    --border: 215 35% 22%;
-    --input: 215 35% 22%;
-    --ring: 42 75% 55%;
+    --muted: 275 28% 16%;
+    --muted-foreground: 40 15% 72%;
+    --border: 275 28% 22%;
+    --input: 275 28% 22%;
+    --ring: 42 80% 55%;
   }
 }
 
@@ -117,12 +293,19 @@
 
   html {
     scroll-behavior: smooth;
+    transition: font-size 0.2s ease;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Sarabun', system-ui, -apple-system, sans-serif;
     font-feature-settings: "kern", "liga";
+    caret-color: hsl(var(--primary));
+  }
+
+  ::selection {
+    background-color: hsl(var(--accent) / 0.35);
+    color: hsl(var(--primary-deep));
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -138,6 +321,10 @@
 
   .text-balance {
     text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   .bg-gradient-primary {
@@ -172,7 +359,6 @@
     transition: var(--transition-smooth);
   }
 
-  /* Decorative top bar — แถบทองคั่นแบบราชการ */
   .ribbon-gold {
     position: relative;
   }
@@ -185,10 +371,77 @@
   }
 
   @keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(18px); }
     to { opacity: 1; transform: translateY(0); }
   }
   .animate-fade-in-up {
-    animation: fade-in-up 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+    animation: fade-in-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes float-gentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+  .animate-float-gentle {
+    animation: float-gentle 5.5s ease-in-out infinite;
+  }
+
+  @keyframes festival-drift {
+    0% { transform: translateY(-12%) translateX(0px) rotate(0deg); opacity: 0; }
+    12% { opacity: var(--particle-opacity, 0.9); }
+    50% { transform: translateY(48vh) translateX(var(--drift-sway, 28px)) rotate(160deg); opacity: var(--particle-opacity, 0.9); }
+    88% { opacity: var(--particle-opacity, 0.75); }
+    100% { transform: translateY(108vh) translateX(calc(var(--drift-sway, 28px) * -0.5)) rotate(340deg); opacity: 0; }
+  }
+  .animate-festival-drift {
+    animation: festival-drift var(--drift-duration, 11s) linear infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+
+  @keyframes festival-fall-local {
+    0% { transform: translateY(-15%) translateX(0px) rotate(0deg); opacity: 0; }
+    10% { opacity: var(--particle-opacity, 0.95); }
+    50% { transform: translateY(340px) translateX(var(--drift-sway, 26px)) rotate(180deg); opacity: var(--particle-opacity, 0.95); }
+    88% { opacity: var(--particle-opacity, 0.8); }
+    100% { transform: translateY(720px) translateX(calc(var(--drift-sway, 26px) * -0.4)) rotate(360deg); opacity: 0; }
+  }
+  .animate-festival-fall-local {
+    animation: festival-fall-local var(--drift-duration, 9s) linear infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+
+  @keyframes festival-rise-local {
+    0% { transform: translateY(680px) translateX(0px) scale(0.85); opacity: 0; }
+    15% { opacity: var(--particle-opacity, 0.95); }
+    55% { transform: translateY(300px) translateX(var(--drift-sway, 22px)) scale(1); opacity: var(--particle-opacity, 0.95); }
+    88% { opacity: var(--particle-opacity, 0.75); }
+    100% { transform: translateY(-100px) translateX(calc(var(--drift-sway, 22px) * -0.5)) scale(1.08); opacity: 0; }
+  }
+  .animate-festival-rise-local {
+    animation: festival-rise-local var(--drift-duration, 13s) ease-in-out infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+
+  @keyframes festival-twinkle {
+    0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.25; }
+    50% { transform: scale(1.25) rotate(25deg); opacity: var(--particle-opacity, 0.95); }
+  }
+  .animate-festival-twinkle {
+    animation: festival-twinkle var(--drift-duration, 3.8s) ease-in-out infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-float-gentle,
+  .animate-festival-drift,
+  .animate-festival-fall-local,
+  .animate-festival-rise-local,
+  .animate-festival-twinkle {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

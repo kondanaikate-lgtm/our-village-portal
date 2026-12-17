@@ -15,6 +15,8 @@ import { RichTextEditor } from "@/components/editor/RichTextEditor";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { HeroSection } from "@/components/home/HeroSection";
+import { MapSettingsTab, MenuSettingsTab, ThemeSettingsTab } from "@/components/admin/PortalSettingsTabs";
+import { VillageStatsAndEmergencyTab } from "@/components/admin/VillageStatsAndEmergencyTab";
 import { defaultSiteSettings, type SiteSettings } from "@/hooks/use-site-settings";
 import { Slider } from "@/components/ui/slider";
 
@@ -128,10 +130,9 @@ const SettingsAdmin = () => {
     const [infoResult, socialResult, settingsResult] = await Promise.all([
       supabase.from("village_info").select("id,section_key,title,content"),
       supabase.from("social_links").select("*").order("order_index", { ascending: true }),
-      (supabase as any).from("site_settings").select("site_name,logo_url,hero_display_mode,hero_layout,hero_height,hero_autoplay,hero_autoplay_delay,hero_show_cta,hero_image_fit,hero_autoplay_start,hero_autoplay_end,hero_respect_reduced_motion,hero_height_aspect,hero_aspect_ratio").eq("key", "main").maybeSingle(),
-      // also fetch layout columns in same row
+      (supabase as any).from("site_settings").select("*").eq("key", "main").maybeSingle(),
     ]);
-    const settingsResult2 = await (supabase as any).from("site_settings").select("footer_columns,footer_align,footer_show_quicklinks,footer_show_headman,footer_show_social,contact_layout,contact_map_position,about_align,about_hero_style,personnel_image_shape").eq("key", "main").maybeSingle();
+    const settingsResult2 = settingsResult;
     if (infoResult.error) toast.error(infoResult.error.message);
     if (socialResult.error) toast.error(socialResult.error.message);
 
@@ -318,12 +319,28 @@ const SettingsAdmin = () => {
         <div className="py-16 text-center text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin inline mr-2" />กำลังโหลด...</div>
       ) : (
         <Tabs defaultValue="site" className="space-y-4">
-          <TabsList>
+          <TabsList className="flex flex-wrap h-auto gap-1">
             <TabsTrigger value="site">ตั้งค่าหลัก</TabsTrigger>
+            <TabsTrigger value="theme">ธีมและเทศกาล</TabsTrigger>
+            <TabsTrigger value="village">ตัวเลข & เบอร์ฉุกเฉิน</TabsTrigger>
+            <TabsTrigger value="map">แผนที่ Google Maps</TabsTrigger>
+            <TabsTrigger value="menu">เมนูเว็บไซต์</TabsTrigger>
             <TabsTrigger value="layout">เลย์เอาต์</TabsTrigger>
             <TabsTrigger value="info">เนื้อหาเว็บไซต์</TabsTrigger>
             <TabsTrigger value="social">Social Links</TabsTrigger>
           </TabsList>
+          <TabsContent value="theme" className="space-y-4">
+            <ThemeSettingsTab />
+          </TabsContent>
+          <TabsContent value="village" className="space-y-4">
+            <VillageStatsAndEmergencyTab />
+          </TabsContent>
+          <TabsContent value="map" className="space-y-4">
+            <MapSettingsTab />
+          </TabsContent>
+          <TabsContent value="menu" className="space-y-4">
+            <MenuSettingsTab />
+          </TabsContent>
           <TabsContent value="site" className="space-y-4">
             <Card className="p-4 md:p-5 space-y-5">
               <div className="grid gap-4 md:grid-cols-2">
