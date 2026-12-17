@@ -12,6 +12,10 @@ import {
   type FestivalThemeDefinition,
   type ThemeConfig,
 } from "@/config/themes";
+import {
+  resolveAutoFestivalTheme,
+  type ActiveFestivalMatch,
+} from "@/lib/festivalCalendar";
 import { DEFAULT_MAP_CONFIG, type MapConfig } from "@/config/map";
 import {
   DEFAULT_EMERGENCY_CONTACTS,
@@ -27,6 +31,8 @@ import {
 
 interface ThemeConfigContextValue {
   themeConfig: ThemeConfig;
+  savedThemeConfig: ThemeConfig;
+  activeAutoFestival: ActiveFestivalMatch | null;
   activeThemeDef: FestivalThemeDefinition;
   previewTheme: ThemeConfig | null;
   setPreviewTheme: (next: ThemeConfig | null) => void;
@@ -54,7 +60,30 @@ export const ThemeConfigProvider = ({ children }: { children: ReactNode }) => {
   } = usePortalConfig();
   const [previewTheme, setPreviewTheme] = useState<ThemeConfig | null>(null);
 
-  const effectiveTheme = previewTheme ?? themeConfig;
+  const baseTheme = previewTheme ?? themeConfig;
+
+  const autoResolution = useMemo(() => {
+    if (!baseTheme.autoFestivalEnabled) return null;
+    return resolveAutoFestivalTheme(new Date(), baseTheme.autoFestivalLeadDays);
+  }, [baseTheme.autoFestivalEnabled, baseTheme.autoFestivalLeadDays]);
+
+  const activeAutoFestival = autoResolution?.active ?? null;
+
+  // When Auto-Festival is enabled and today falls inside a festival window (including leadDays),
+  // automatically switch preset, festive frame/effect, and festival greeting.
+  const effectiveTheme: ThemeConfig = useMemo(() => {
+    if (!activeAutoFestival) return baseTheme;
+    return {
+      ...baseTheme,
+      preset: activeAutoFestival.preset,
+      showFestiveEffect: true,
+      effectStyle: "auto",
+      showFestiveFrame: true,
+      showGreetingRibbon: true,
+      greetingText: activeAutoFestival.greeting,
+    };
+  }, [baseTheme, activeAutoFestival]);
+
   const activeThemeDef =
     FESTIVAL_THEMES[effectiveTheme.preset] ?? FESTIVAL_THEMES["purple-gold"];
 
@@ -65,6 +94,8 @@ export const ThemeConfigProvider = ({ children }: { children: ReactNode }) => {
   const value = useMemo<ThemeConfigContextValue>(
     () => ({
       themeConfig: effectiveTheme,
+      savedThemeConfig: themeConfig,
+      activeAutoFestival,
       activeThemeDef,
       previewTheme,
       setPreviewTheme,
@@ -78,6 +109,8 @@ export const ThemeConfigProvider = ({ children }: { children: ReactNode }) => {
     }),
     [
       effectiveTheme,
+      themeConfig,
+      activeAutoFestival,
       activeThemeDef,
       previewTheme,
       mapConfig,
@@ -102,6 +135,8 @@ export const useThemeConfig = () => {
   if (!ctx) {
     return {
       themeConfig: DEFAULT_THEME_CONFIG,
+      savedThemeConfig: DEFAULT_THEME_CONFIG,
+      activeAutoFestival: null,
       activeThemeDef: FESTIVAL_THEMES["purple-gold"],
       previewTheme: null,
       setPreviewTheme: () => {},

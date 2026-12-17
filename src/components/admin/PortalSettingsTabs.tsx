@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  CalendarClock,
   Check,
   Eye,
   Frame,
@@ -49,6 +50,10 @@ import {
 } from "@/config/themes";
 import { DEFAULT_MAP_CONFIG, extractCoordinates, type MapConfig } from "@/config/map";
 import {
+  getFestivalScheduleForYear,
+  resolveAutoFestivalTheme,
+} from "@/lib/festivalCalendar";
+import {
   DEFAULT_EDITABLE_MENU,
   PORTAL_CONFIG_KEYS,
   saveVillageConfigRow,
@@ -59,15 +64,24 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+const formatThaiShortDate = (date: Date) =>
+  date.toLocaleDateString("th-TH", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+const LEAD_DAY_PRESETS = [3, 5, 7, 10, 14] as const;
+
 export const ThemeSettingsTab = () => {
   const { user } = useAuth();
-  const { themeConfig, setPreviewTheme, reloadConfig } = useThemeConfig();
-  const [draft, setDraft] = useState<ThemeConfig>(themeConfig);
+  const { savedThemeConfig, setPreviewTheme, reloadConfig } = useThemeConfig();
+  const [draft, setDraft] = useState<ThemeConfig>(savedThemeConfig);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    setDraft(themeConfig);
-  }, [themeConfig]);
+    setDraft(savedThemeConfig);
+  }, [savedThemeConfig]);
 
   // Clear live preview when leaving tab
   useEffect(() => {
@@ -105,26 +119,229 @@ export const ThemeSettingsTab = () => {
     if (error) return toast.error("บันทึกธีมไม่สำเร็จ: " + error.message);
     setPreviewTheme(null);
     await reloadConfig();
-    toast.success("บันทึกธีมและเทศกาลเรียบร้อยแล้ว");
+    toast.success("บันทึกธีมและปฏิทินเทศกาลเรียบร้อยแล้ว");
   };
 
-  const activeDef = FESTIVAL_THEMES[draft.preset];
+  const today = useMemo(() => new Date(), []);
+  const draftAuto = useMemo(
+    () => resolveAutoFestivalTheme(today, draft.autoFestivalLeadDays),
+    [today, draft.autoFestivalLeadDays],
+  );
+  const annualFestivals = useMemo(
+    () =>
+      getFestivalScheduleForYear(today.getFullYear()).filter(
+        (item) => !item.id.startsWith("new-year-early-"),
+      ),
+    [today],
+  );
+
+  // Effective config displayed in the Hero Live Preview (reflects auto-festival if currently active)
+  const previewEffectiveConfig: ThemeConfig =
+    draft.autoFestivalEnabled && draftAuto.active
+      ? {
+          ...draft,
+          preset: draftAuto.active.preset,
+          showFestiveEffect: true,
+          effectStyle: "auto",
+          showFestiveFrame: true,
+          showGreetingRibbon: true,
+          greetingText: draftAuto.active.greeting,
+        }
+      : draft;
+
+  const baseDef = FESTIVAL_THEMES[draft.preset];
+  const effectiveDef = FESTIVAL_THEMES[previewEffectiveConfig.preset] ?? baseDef;
 
   return (
     <div className="space-y-5">
+      {/* Auto-Festival Calendar Scheduler Card */}
+      <Card className="p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h3 className="font-display font-bold text-lg flex items-center gap-2">
+              <CalendarClock className="h-5 w-5 text-primary" />
+              เปลี่ยนธีมอัตโนมัติตามเทศกาลที่กำลังมาถึง
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              ระบบนับจากวัน เดือน ปี ปัจจุบัน และเปลี่ยนธีม กรอบรูป เอฟเฟกต์ พร้อมคำอวยพรให้อัตโนมัติล่วงหน้าก่อนถึงเทศกาล แล้วกลับเป็นธีมหลักเมื่อจบเทศกาล
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2.5 cursor-pointer rounded-full border border-border bg-secondary/40 px-3.5 py-1.5">
+              <span className="text-xs font-semibold">
+                {draft.autoFestivalEnabled ? "เปิดใช้งานอัตโนมัติ" : "ปิด (เลือกธีมเอง)"}
+              </span>
+              <Switch
+                checked={draft.autoFestivalEnabled}
+                onCheckedChange={(v) => applyDraft({ autoFestivalEnabled: v })}
+              />
+            </label>
+            <Button type="button" size="sm" variant="royal" onClick={handleSave} disabled={saving}>
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              บันทึก
+            </Button>
+          </div>
+        </div>
+
+        {/* Lead Days Control + Live Date Status */}
+        <div className="grid gap-4 md:grid-cols-2 border-t border-border pt-4">
+          <div className="space-y-3 rounded-xl border border-border p-4 bg-secondary/25">
+            <div className="flex items-center justify-between text-sm">
+              <Label>เริ่มเปลี่ยนธีมล่วงหน้าก่อนถึงเทศกาล</Label>
+              <span className="font-display font-bold text-primary tabular-nums">
+                {draft.autoFestivalLeadDays === 0
+                  ? "ตรงวันเทศกาลพอดี"
+                  : `${draft.autoFestivalLeadDays} วัน`}
+              </span>
+            </div>
+            <Slider
+              min={0}
+              max={14}
+              step={1}
+              value={[draft.autoFestivalLeadDays]}
+              onValueChange={([v]) => applyDraft({ autoFestivalLeadDays: v })}
+            />
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              {LEAD_DAY_PRESETS.map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => applyDraft({ autoFestivalLeadDays: days })}
+                  className={cn(
+                    "px-2.5 py-1 rounded-full text-xs font-medium border transition-colors",
+                    draft.autoFestivalLeadDays === days
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-muted-foreground border-border hover:border-primary/50 hover:text-foreground",
+                  )}
+                >
+                  ล่วงหน้า {days} วัน{days === 5 ? " (แนะนำ)" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border p-4 bg-secondary/25 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>วันที่ปัจจุบันตามระบบ</span>
+              <span className="font-semibold text-foreground">{formatThaiShortDate(today)}</span>
+            </div>
+
+            {draftAuto.active ? (
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={draft.autoFestivalEnabled ? "default" : "secondary"}>
+                    {draft.autoFestivalEnabled
+                      ? "กำลังใช้ธีมเทศกาลอัตโนมัติ"
+                      : "ตรงช่วงเทศกาล (ยังไม่ได้เปิดสวิตช์)"}
+                  </Badge>
+                  <span className="text-xs font-semibold text-primary">
+                    {FESTIVAL_THEMES[draftAuto.active.preset].name}
+                  </span>
+                </div>
+                <p className="text-sm font-display font-bold text-foreground">
+                  {draftAuto.active.name}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {draftAuto.active.daysUntilStart > 0
+                    ? `อีก ${draftAuto.active.daysUntilStart} วันถึงวันจริง (${formatThaiShortDate(draftAuto.active.startDate)}) · แสดงถึง ${formatThaiShortDate(draftAuto.active.endDate)}`
+                    : `อยู่ในช่วงเทศกาลถึงวันที่ ${formatThaiShortDate(draftAuto.active.endDate)}`}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline">
+                    {draft.autoFestivalEnabled
+                      ? `วันปกติ — ใช้ธีมหลัก (${baseDef.name})`
+                      : "ปิดระบบอัตโนมัติ"}
+                  </Badge>
+                </div>
+                <p className="text-sm font-display font-bold text-foreground">
+                  เทศกาลถัดไป: {draftAuto.upcoming.name}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  วันเทศกาล {formatThaiShortDate(draftAuto.upcoming.startDate)} (อีก{" "}
+                  {draftAuto.upcoming.daysUntilStart} วัน) · ระบบจะเปลี่ยนเป็นธีม{" "}
+                  <span className="font-semibold text-foreground">
+                    {FESTIVAL_THEMES[draftAuto.upcoming.preset].name}
+                  </span>{" "}
+                  อัตโนมัติวันที่ {formatThaiShortDate(draftAuto.upcoming.activatesOn)}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Annual Festival Schedule Overview */}
+        <div className="space-y-2">
+          <div className="text-xs font-semibold text-muted-foreground">
+            ปฏิทินเทศกาลอัตโนมัติประจำปี พ.ศ. {today.getFullYear() + 543} (รวมวันลอยกระทงตามปฏิทินจันทรคติจริง)
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {annualFestivals.map((item) => {
+              const themeDef = FESTIVAL_THEMES[item.preset];
+              const isCurrent = draftAuto.active?.id === item.id;
+              const isNext = !draftAuto.active && draftAuto.upcoming.id === item.id;
+              const sameDay =
+                item.startDate.getDate() === item.endDate.getDate() &&
+                item.startDate.getMonth() === item.endDate.getMonth();
+              const dateRange = sameDay
+                ? formatThaiShortDate(item.startDate)
+                : `${formatThaiShortDate(item.startDate)} – ${formatThaiShortDate(item.endDate)}`;
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs",
+                    isCurrent
+                      ? "border-primary bg-primary/10"
+                      : isNext
+                        ? "border-accent/70 bg-accent/10"
+                        : "border-border/80 bg-card",
+                  )}
+                >
+                  <span
+                    className="h-3.5 w-3.5 rounded-full shrink-0 border border-black/15"
+                    style={{ backgroundColor: themeDef.swatches.primary }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-foreground truncate">{item.name}</div>
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      {dateRange} · {themeDef.name}
+                    </div>
+                  </div>
+                  {isCurrent && (
+                    <Badge variant="default" className="text-[10px] px-1.5 py-0 shrink-0">
+                      กำลังแสดง
+                    </Badge>
+                  )}
+                  {isNext && (
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0">
+                      ถัดไป
+                    </Badge>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </Card>
+
       <Card className="p-5 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="font-display font-bold text-lg flex items-center gap-2">
               <Palette className="h-5 w-5 text-primary" />
-              เลือกธีมสีและเทศกาลของเว็บไซต์
+              เลือกธีมสีหลักและเทศกาลของเว็บไซต์
             </h3>
             <p className="text-sm text-muted-foreground mt-1">
-              คลิกเลือกธีมเพื่อดูสีจริงทันทีทั้งหน้าจอ แล้วกด "บันทึกธีม" เพื่อใช้งานกับผู้เยี่ยมชมทุกคน
+              {draft.autoFestivalEnabled
+                ? "ธีมที่เลือกด้านล่างจะใช้เป็นธีมหลักในวันปกติ และระบบจะสลับเป็นธีมเทศกาลให้อัตโนมัติเมื่อถึงกำหนด"
+                : "คลิกเลือกธีมเพื่อดูสีจริงทันทีทั้งหน้าจอ แล้วกด \"บันทึกธีมและประกาศวิ่ง\" เพื่อใช้งานกับผู้เยี่ยมชมทุกคน"}
             </p>
           </div>
           <Badge variant="secondary" className="gap-1.5">
-            <Eye className="h-3.5 w-3.5" /> กำลังพรีวิว: {activeDef.name}
+            <Eye className="h-3.5 w-3.5" /> กำลังพรีวิว: {effectiveDef.name}
           </Badge>
         </div>
 
@@ -230,7 +447,7 @@ export const ThemeSettingsTab = () => {
                     แสดงกรอบลวดลายเทศกาลรอบรูปผู้ใหญ่บ้าน
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    กรอบปัจจุบัน: {activeDef.frameName}
+                    กรอบปัจจุบัน: {effectiveDef.frameName}
                   </div>
                 </div>
                 <Switch
@@ -330,10 +547,10 @@ export const ThemeSettingsTab = () => {
                       }
                 }
               />
-              <HeroFestivalLayer configOverride={draft} />
+              <HeroFestivalLayer configOverride={previewEffectiveConfig} />
               <div className="relative z-10 text-primary-foreground max-w-md">
                 <div className="text-xs font-semibold text-accent mb-1">
-                  {activeDef.name} · {activeDef.frameName}
+                  {effectiveDef.name} · {effectiveDef.frameName}
                 </div>
                 <div className="font-display font-extrabold text-xl sm:text-3xl leading-tight">
                   หมู่บ้านแซร์ออ หมู่ที่ 2
@@ -344,7 +561,10 @@ export const ThemeSettingsTab = () => {
                 </p>
               </div>
               <div className="relative z-10 hidden sm:block w-36 h-44 shrink-0">
-                <FestiveLeaderFrame preset={draft.preset} enabled={draft.showFestiveFrame} />
+                <FestiveLeaderFrame
+                  preset={previewEffectiveConfig.preset}
+                  enabled={previewEffectiveConfig.showFestiveFrame}
+                />
                 <div className="w-full h-full rounded-[1.5rem] bg-primary-deep/80 border-2 border-accent/60 flex flex-col items-center justify-center text-primary-foreground text-xs font-medium p-3 text-center">
                   <Sparkles className="h-6 w-6 text-accent mb-1.5" />
                   ตัวอย่างกรอบรูปผู้ใหญ่บ้าน

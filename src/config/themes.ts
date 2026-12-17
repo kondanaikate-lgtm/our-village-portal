@@ -85,6 +85,9 @@ export interface ThemeConfig {
   tickerMessages: string[];
   tickerSpeed: TickerSpeed;
   tickerTone: TickerTone;
+  // Automatic Festival Theme Scheduler (เปลี่ยนธีมอัตโนมัติตามปฏิทินเทศกาล)
+  autoFestivalEnabled: boolean;
+  autoFestivalLeadDays: number; // default: 5 days before festival
 }
 
 export const FESTIVAL_THEMES: Record<FestivalThemeId, FestivalThemeDefinition> = {
@@ -234,4 +237,6 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
   ],
   tickerSpeed: "normal",
   tickerTone: "gold",
+  autoFestivalEnabled: false,
+  autoFestivalLeadDays: 5,
 };

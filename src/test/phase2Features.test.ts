@@ -16,7 +16,7 @@ describe("speech helper", () => {
 
     expect(text).toContain("แจ้งประชุมหมู่บ้าน");
     expect(text).toContain("ประกาศประชุมประจำเดือน");
-    expect(text).toContain("พี่น้องชาวบ้าน แซร์ออ ม.2");
+    expect(text).toContain("พี่น้องชาวบ้าน แซร์ออ หมู่ที่ 2");
     expect(text).not.toContain("<p>");
     expect(text).not.toContain("&nbsp;");
   });

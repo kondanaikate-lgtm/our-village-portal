@@ -92,6 +92,11 @@ function normalizeThemeConfig(raw: string | null | undefined): ThemeConfig {
         .map((m) => m.trim())
     : DEFAULT_THEME_CONFIG.tickerMessages;
 
+  const rawLeadDays = Number(merged.autoFestivalLeadDays);
+  const autoFestivalLeadDays = Number.isFinite(rawLeadDays)
+    ? Math.min(30, Math.max(0, Math.round(rawLeadDays)))
+    : DEFAULT_THEME_CONFIG.autoFestivalLeadDays;
+
   return {
     preset: isFestivalThemeId(merged.preset) ? merged.preset : DEFAULT_THEME_CONFIG.preset,
     showGreetingRibbon: Boolean(merged.showGreetingRibbon),
@@ -107,6 +112,8 @@ function normalizeThemeConfig(raw: string | null | undefined): ThemeConfig {
     tickerMessages: tickerMessages.length > 0 ? tickerMessages : DEFAULT_THEME_CONFIG.tickerMessages,
     tickerSpeed,
     tickerTone,
+    autoFestivalEnabled: Boolean(merged.autoFestivalEnabled),
+    autoFestivalLeadDays,
   };
 }
 
