@@ -17,7 +17,12 @@ import { toast } from "sonner";
 import { HeroSection } from "@/components/home/HeroSection";
 import { MapSettingsTab, MenuSettingsTab, ThemeSettingsTab } from "@/components/admin/PortalSettingsTabs";
 import { VillageStatsAndEmergencyTab } from "@/components/admin/VillageStatsAndEmergencyTab";
-import { defaultSiteSettings, type SiteSettings } from "@/hooks/use-site-settings";
+import {
+  defaultSiteSettings,
+  normalizePersonnelLayout,
+  type PersonnelLayoutMode,
+  type SiteSettings,
+} from "@/hooks/use-site-settings";
 import { Slider } from "@/components/ui/slider";
 
 const INFO_SECTIONS = [
@@ -81,6 +86,7 @@ interface SiteSettingsRow {
   about_align: "left" | "center";
   about_hero_style: "gradient" | "minimal";
   personnel_image_shape: "square" | "rounded" | "circle";
+  personnel_layout: PersonnelLayoutMode;
 }
 
 const emptySocial = { platform: "", label: "", url: "", icon_name: "", is_active: true, order_index: 0 };
@@ -119,6 +125,7 @@ const SettingsAdmin = () => {
     about_align: "left",
     about_hero_style: "gradient",
     personnel_image_shape: "circle",
+    personnel_layout: "hierarchy",
   });
   const [savingSettings, setSavingSettings] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -182,6 +189,7 @@ const SettingsAdmin = () => {
             : d2.personnel_image_shape === "rounded"
               ? "rounded"
               : "circle",
+        personnel_layout: normalizePersonnelLayout(d2.personnel_layout),
       });
     }
     setLoading(false);
@@ -258,6 +266,7 @@ const SettingsAdmin = () => {
       about_align: siteSettings.about_align,
       about_hero_style: siteSettings.about_hero_style,
       personnel_image_shape: siteSettings.personnel_image_shape,
+      personnel_layout: siteSettings.personnel_layout,
       updated_by: user?.id ?? null,
     });
     setSavingSettings(false);
@@ -582,6 +591,29 @@ const SettingsAdmin = () => {
               <div className="border-t pt-4">
                 <h3 className="font-display font-semibold text-lg mb-3">หน้าทำเนียบบุคลากร</h3>
                 <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label>รูปแบบการแสดงผลเริ่มต้น (ทำเนียบบุคลากร)</Label>
+                    <Select
+                      value={siteSettings.personnel_layout}
+                      onValueChange={(v) =>
+                        setSiteSettings((s) => ({
+                          ...s,
+                          personnel_layout: normalizePersonnelLayout(v),
+                        }))
+                      }
+                    >
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="hierarchy">ผังผู้นำเด่นด้านบน (แนะนำ)</SelectItem>
+                        <SelectItem value="cards">การ์ดโปรไฟล์ภาพใหญ่</SelectItem>
+                        <SelectItem value="directory">รายชื่อกระชับ (อ่านง่าย/โทรเร็ว)</SelectItem>
+                        <SelectItem value="spotlight">แบบสลับดูทีละคนโต้ตอบได้</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground">
+                      กำหนดรูปแบบเริ่มต้นของหน้า "ทำเนียบบุคลากร" (ผู้เข้าชมยังกดสลับดูแบบอื่นเองได้ด้วย)
+                    </p>
+                  </div>
                   <div className="space-y-1.5">
                     <Label>รูปทรงรูปภาพบุคลากร</Label>
                     <Select

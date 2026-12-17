@@ -7,6 +7,14 @@ export type HeroLayout = "overlay" | "image-only";
 export type HeroHeight = "compact" | "normal" | "tall" | "aspect";
 export type HeroImageFit = "cover" | "contain";
 export type PersonnelImageShape = "square" | "rounded" | "circle";
+export type PersonnelLayoutMode = "hierarchy" | "cards" | "directory" | "spotlight";
+
+export function normalizePersonnelLayout(v: unknown): PersonnelLayoutMode {
+  if (v === "cards" || v === "directory" || v === "spotlight" || v === "hierarchy") {
+    return v;
+  }
+  return "hierarchy";
+}
 
 export interface SiteSettings {
   siteName: string;
@@ -34,6 +42,7 @@ export interface SiteSettings {
   aboutAlign: "left" | "center";
   aboutHeroStyle: "gradient" | "minimal";
   personnelImageShape: PersonnelImageShape;
+  personnelLayout: PersonnelLayoutMode;
 }
 
 export const defaultSiteSettings: SiteSettings = {
@@ -61,6 +70,7 @@ export const defaultSiteSettings: SiteSettings = {
   aboutAlign: "left",
   aboutHeroStyle: "gradient",
   personnelImageShape: "circle",
+  personnelLayout: "hierarchy",
 };
 
 export const useSiteSettings = () => {
@@ -107,6 +117,7 @@ export const useSiteSettings = () => {
             : data.personnel_image_shape === "rounded"
               ? "rounded"
               : "circle",
+        personnelLayout: normalizePersonnelLayout(data.personnel_layout),
       });
     }
     setLoading(false);
