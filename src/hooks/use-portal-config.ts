@@ -47,7 +47,21 @@ function normalizeThemeConfig(raw: string | null | undefined): ThemeConfig {
     ? Math.min(95, Math.max(0, Math.round(rawOpacity)))
     : DEFAULT_THEME_CONFIG.heroOverlayOpacity;
 
-  const validStyles = ["auto", "none", "snow", "sparkles", "water", "lanterns", "petals"];
+  const validStyles = [
+    "auto",
+    "none",
+    "snow",
+    "blizzard",
+    "sparkles",
+    "fireworks",
+    "confetti",
+    "water",
+    "lanterns",
+    "petals",
+    "sakura",
+    "hearts",
+    "leaves",
+  ];
   const effectStyle = validStyles.includes(String(merged.effectStyle))
     ? (merged.effectStyle as ThemeConfig["effectStyle"])
     : DEFAULT_THEME_CONFIG.effectStyle;
@@ -57,6 +71,27 @@ function normalizeThemeConfig(raw: string | null | undefined): ThemeConfig {
     ? (merged.effectIntensity as ThemeConfig["effectIntensity"])
     : DEFAULT_THEME_CONFIG.effectIntensity;
 
+  const validPlacement = ["behind-content", "full-overlay", "hero-only"];
+  const effectPlacement = validPlacement.includes(String(merged.effectPlacement))
+    ? (merged.effectPlacement as ThemeConfig["effectPlacement"])
+    : DEFAULT_THEME_CONFIG.effectPlacement;
+
+  const validSpeed = ["slow", "normal", "fast"];
+  const tickerSpeed = validSpeed.includes(String(merged.tickerSpeed))
+    ? (merged.tickerSpeed as ThemeConfig["tickerSpeed"])
+    : DEFAULT_THEME_CONFIG.tickerSpeed;
+
+  const validTone = ["gold", "urgent", "primary"];
+  const tickerTone = validTone.includes(String(merged.tickerTone))
+    ? (merged.tickerTone as ThemeConfig["tickerTone"])
+    : DEFAULT_THEME_CONFIG.tickerTone;
+
+  const tickerMessages = Array.isArray(merged.tickerMessages)
+    ? (merged.tickerMessages as unknown[])
+        .filter((m): m is string => typeof m === "string" && m.trim().length > 0)
+        .map((m) => m.trim())
+    : DEFAULT_THEME_CONFIG.tickerMessages;
+
   return {
     preset: isFestivalThemeId(merged.preset) ? merged.preset : DEFAULT_THEME_CONFIG.preset,
     showGreetingRibbon: Boolean(merged.showGreetingRibbon),
@@ -64,8 +99,14 @@ function normalizeThemeConfig(raw: string | null | undefined): ThemeConfig {
     showFestiveEffect: merged.showFestiveEffect !== false,
     effectStyle,
     effectIntensity,
+    effectPlacement,
+    showFestiveFrame: merged.showFestiveFrame !== false,
     heroTintFollowTheme: merged.heroTintFollowTheme !== false,
     heroOverlayOpacity,
+    tickerEnabled: merged.tickerEnabled !== false,
+    tickerMessages: tickerMessages.length > 0 ? tickerMessages : DEFAULT_THEME_CONFIG.tickerMessages,
+    tickerSpeed,
+    tickerTone,
   };
 }
 

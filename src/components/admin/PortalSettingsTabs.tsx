@@ -4,8 +4,10 @@ import {
   ArrowUp,
   Check,
   Eye,
+  Frame,
   Loader2,
   MapPin,
+  Megaphone,
   Menu as MenuIcon,
   Palette,
   Plus,
@@ -30,14 +32,20 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { VillageMapCard } from "@/components/shared/VillageMapCard";
 import { HeroFestivalLayer } from "@/components/layout/FestivalDecor";
+import { FestiveLeaderFrame } from "@/components/home/FestiveLeaderFrame";
 import heroImage from "@/assets/hero-village.jpg";
 import {
+  DEFAULT_THEME_CONFIG,
+  EFFECT_STYLE_LIST,
   FESTIVAL_THEME_LIST,
   FESTIVAL_THEMES,
   type EffectIntensity,
+  type EffectPlacement,
   type EffectStyleChoice,
   type FestivalThemeId,
   type ThemeConfig,
+  type TickerSpeed,
+  type TickerTone,
 } from "@/config/themes";
 import { DEFAULT_MAP_CONFIG, extractCoordinates, type MapConfig } from "@/config/map";
 import {
@@ -163,6 +171,9 @@ export const ThemeSettingsTab = () => {
                   {theme.subtitle}
                 </p>
                 <div className="text-[11px] font-medium text-primary mt-2">
+                  {theme.frameName}
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   {theme.seasonHint}
                 </div>
               </button>
@@ -210,16 +221,32 @@ export const ThemeSettingsTab = () => {
               </div>
             </div>
 
-            {/* Grand Festival Effects Controls */}
+            {/* Grand Festival Effects & Frame Controls */}
             <div className="space-y-4 rounded-xl border border-border p-4 bg-secondary/30">
               <label className="flex items-center justify-between gap-3 cursor-pointer">
                 <div>
                   <div className="font-medium text-sm flex items-center gap-1.5">
-                    <Sparkles className="h-4 w-4 text-accent" />
-                    เปิดเอฟเฟกต์เทศกาลบนหน้า Hero และทั้งเว็บ
+                    <Frame className="h-4 w-4 text-primary" />
+                    แสดงกรอบลวดลายเทศกาลรอบรูปผู้ใหญ่บ้าน
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    หิมะตก, โคมลอย, หยดน้ำสงกรานต์, กลีบดอกไม้ หรือละอองแสงทอง
+                    กรอบปัจจุบัน: {activeDef.frameName}
+                  </div>
+                </div>
+                <Switch
+                  checked={draft.showFestiveFrame}
+                  onCheckedChange={(v) => applyDraft({ showFestiveFrame: v })}
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 cursor-pointer pt-2 border-t border-border/60">
+                <div>
+                  <div className="font-medium text-sm flex items-center gap-1.5">
+                    <Sparkles className="h-4 w-4 text-accent" />
+                    เปิดเอฟเฟกต์เทศกาล
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    เลือกได้ 12+ รูปแบบ ทั้งหิมะ, พลุ, สายรุ้ง, โคมลอย, หยดน้ำ ฯลฯ
                   </div>
                 </div>
                 <Switch
@@ -228,9 +255,9 @@ export const ThemeSettingsTab = () => {
                 />
               </label>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">ชนิดเอฟเฟกต์</Label>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="space-y-1.5 sm:col-span-3">
+                  <Label className="text-xs">ชนิดเอฟเฟกต์ ({EFFECT_STYLE_LIST.length} ตัวเลือก)</Label>
                   <Select
                     value={draft.effectStyle}
                     disabled={!draft.showFestiveEffect}
@@ -238,18 +265,17 @@ export const ThemeSettingsTab = () => {
                   >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="auto">อัตโนมัติตามธีม</SelectItem>
-                      <SelectItem value="snow">หิมะตกเด่นชัด</SelectItem>
-                      <SelectItem value="sparkles">ละอองดาวแสงทอง</SelectItem>
-                      <SelectItem value="lanterns">โคมลอยเรืองแสง</SelectItem>
-                      <SelectItem value="water">หยดน้ำ & ดอกคูน</SelectItem>
-                      <SelectItem value="petals">กลีบดอกไม้ปลิว</SelectItem>
-                      <SelectItem value="none">ปิดเอฟเฟกต์</SelectItem>
+                      {EFFECT_STYLE_LIST.map((ef) => (
+                        <SelectItem key={ef.id} value={ef.id}>
+                          {ef.label} — {ef.description}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">ระดับความอลังการ</Label>
+
+                <div className="space-y-1.5 sm:col-span-1">
+                  <Label className="text-xs">ความอลังการ</Label>
                   <Select
                     value={draft.effectIntensity}
                     disabled={!draft.showFestiveEffect}
@@ -259,7 +285,23 @@ export const ThemeSettingsTab = () => {
                     <SelectContent>
                       <SelectItem value="subtle">เบา ๆ สุภาพ</SelectItem>
                       <SelectItem value="normal">ปานกลาง</SelectItem>
-                      <SelectItem value="grand">จัดเต็ม / อลังการ (แนะนำ)</SelectItem>
+                      <SelectItem value="grand">จัดเต็ม อลังการ</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className="text-xs">ตำแหน่งการแสดงเอฟเฟกต์</Label>
+                  <Select
+                    value={draft.effectPlacement}
+                    disabled={!draft.showFestiveEffect}
+                    onValueChange={(v) => applyDraft({ effectPlacement: v as EffectPlacement })}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="behind-content">ทั้งเว็บแบบไม่บังข่าวสารและหัวข้อ (แนะนำ)</SelectItem>
+                      <SelectItem value="full-overlay">ทั้งเว็บแบบลอยทับหน้าจอจัดเต็ม</SelectItem>
+                      <SelectItem value="hero-only">เฉพาะส่วน Hero ด้านบนเท่านั้น</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -267,10 +309,10 @@ export const ThemeSettingsTab = () => {
             </div>
           </div>
 
-          {/* Live Hero Mini-Preview */}
+          {/* Live Hero + Festive Frame Mini-Preview */}
           <div className="space-y-2">
-            <Label>ตัวอย่างพื้นหลัง Hero และเอฟเฟกต์จริง (Live Preview)</Label>
-            <div className="relative h-52 sm:h-60 rounded-2xl overflow-hidden border border-border shadow-md isolate">
+            <Label>ตัวอย่างพื้นหลัง Hero, กรอบเทศกาล และเอฟเฟกต์จริง (Live Preview)</Label>
+            <div className="relative min-h-[240px] sm:h-64 rounded-2xl overflow-hidden border border-border shadow-md isolate p-5 sm:px-8 flex items-center justify-between gap-4">
               <img
                 src={heroImage}
                 alt="ตัวอย่างพื้นหลัง Hero"
@@ -289,19 +331,125 @@ export const ThemeSettingsTab = () => {
                 }
               />
               <HeroFestivalLayer configOverride={draft} />
-              <div className="relative z-10 h-full flex flex-col justify-center px-6 sm:px-10 text-primary-foreground">
+              <div className="relative z-10 text-primary-foreground max-w-md">
                 <div className="text-xs font-semibold text-accent mb-1">
-                  ตัวอย่างการแสดงผลหน้าแรก ({activeDef.name})
+                  {activeDef.name} · {activeDef.frameName}
                 </div>
-                <div className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
+                <div className="font-display font-extrabold text-xl sm:text-3xl leading-tight">
                   หมู่บ้านแซร์ออ หมู่ที่ 2
                 </div>
-                <p className="text-xs sm:text-sm text-primary-foreground/85 mt-1.5 max-w-md">
+                <p className="text-xs sm:text-sm text-primary-foreground/85 mt-1.5">
                   ความเข้มสีพื้นหลัง {draft.heroOverlayOpacity}% ·{" "}
                   {draft.heroTintFollowTheme ? "ย้อมสีตามธีม" : "คงสีภาพเดิม"}
                 </p>
               </div>
+              <div className="relative z-10 hidden sm:block w-36 h-44 shrink-0">
+                <FestiveLeaderFrame preset={draft.preset} enabled={draft.showFestiveFrame} />
+                <div className="w-full h-full rounded-[1.5rem] bg-primary-deep/80 border-2 border-accent/60 flex flex-col items-center justify-center text-primary-foreground text-xs font-medium p-3 text-center">
+                  <Sparkles className="h-6 w-6 text-accent mb-1.5" />
+                  ตัวอย่างกรอบรูปผู้ใหญ่บ้าน
+                </div>
+              </div>
             </div>
+          </div>
+
+          {/* Scrolling Announcement Ticker Settings */}
+          <div className="rounded-xl border border-border p-4 bg-secondary/30 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="font-display font-bold text-base flex items-center gap-2">
+                  <Megaphone className="h-4 w-4 text-primary" />
+                  แถบข้อความประกาศวิ่งไปเรื่อย ๆ (Announcement Ticker)
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  วิ่งต่อเนื่องใต้แถบเมนูด้านบน และหยุดให้อ่านอัตโนมัติเมื่อเอาเมาส์ชี้หรือแตะ
+                </div>
+              </div>
+              <Switch
+                checked={draft.tickerEnabled}
+                onCheckedChange={(v) => applyDraft({ tickerEnabled: v })}
+              />
+            </div>
+
+            {draft.tickerEnabled && (
+              <div className="space-y-3 pt-2 border-t border-border/60">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">ความเร็วข้อความวิ่ง</Label>
+                    <Select
+                      value={draft.tickerSpeed}
+                      onValueChange={(v) => applyDraft({ tickerSpeed: v as TickerSpeed })}
+                    >
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="slow">ช้า (อ่านสบายสำหรับผู้สูงอายุ)</SelectItem>
+                        <SelectItem value="normal">ปานกลาง (แนะนำ)</SelectItem>
+                        <SelectItem value="fast">เร็ว</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">โทนสีแถบประกาศ</Label>
+                    <Select
+                      value={draft.tickerTone}
+                      onValueChange={(v) => applyDraft({ tickerTone: v as TickerTone })}
+                    >
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="gold">สีทองเด่นสง่า (ค่าเริ่มต้น)</SelectItem>
+                        <SelectItem value="urgent">สีแดงประกาศด่วน</SelectItem>
+                        <SelectItem value="primary">สีตามธีมหลักของเว็บ</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs">ข้อความประกาศวิ่ง ({draft.tickerMessages.length} ข้อความ)</Label>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-xs"
+                      onClick={() =>
+                        applyDraft({ tickerMessages: [...draft.tickerMessages, ""] })
+                      }
+                    >
+                      <Plus className="h-3.5 w-3.5" /> เพิ่มข้อความ
+                    </Button>
+                  </div>
+                  {draft.tickerMessages.map((msg, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <Input
+                        value={msg}
+                        onChange={(e) => {
+                          const next = [...draft.tickerMessages];
+                          next[idx] = e.target.value;
+                          applyDraft({ tickerMessages: next });
+                        }}
+                        placeholder={`ข้อความประกาศที่ ${idx + 1}...`}
+                      />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="shrink-0 text-destructive hover:text-destructive"
+                        disabled={draft.tickerMessages.length <= 1}
+                        onClick={() =>
+                          applyDraft({
+                            tickerMessages: draft.tickerMessages.filter((_, i) => i !== idx),
+                          })
+                        }
+                        aria-label="ลบข้อความ"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Festival Ribbon + Save Bar */}
@@ -309,9 +457,9 @@ export const ThemeSettingsTab = () => {
             <div className="space-y-3 rounded-xl border border-border p-4 bg-secondary/30">
               <label className="flex items-center justify-between gap-3 cursor-pointer">
                 <div>
-                  <div className="font-medium text-sm">แสดงแถบข้อความต้อนรับเทศกาล</div>
+                  <div className="font-medium text-sm">แสดงแถบข้อความอวยพรเทศกาลด้านบนสุด</div>
                   <div className="text-xs text-muted-foreground">
-                    แสดงแถบสีทองด้านบนสุดของหน้าเว็บในช่วงเทศกาลหรืองานสำคัญ
+                    ข้อความนิ่งเหนือแถบเมนูสำหรับคำอวยพรช่วงเทศกาล
                   </div>
                 </div>
                 <Switch
@@ -321,7 +469,7 @@ export const ThemeSettingsTab = () => {
               </label>
 
               <div className="space-y-1.5">
-                <Label htmlFor="festival-greeting">ข้อความบนแถบเทศกาล</Label>
+                <Label htmlFor="festival-greeting">ข้อความอวยพรเทศกาล</Label>
                 <Input
                   id="festival-greeting"
                   value={draft.greetingText}
@@ -336,13 +484,13 @@ export const ThemeSettingsTab = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => selectPreset("purple-gold")}
+                onClick={() => applyDraft({ ...DEFAULT_THEME_CONFIG })}
               >
-                <RotateCcw className="h-4 w-4" /> คืนค่าม่วง-ทอง
+                <RotateCcw className="h-4 w-4" /> คืนค่าเริ่มต้น
               </Button>
               <Button type="button" variant="royal" onClick={handleSave} disabled={saving}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                บันทึกธีมเว็บไซต์
+                บันทึกธีมและประกาศวิ่ง
               </Button>
             </div>
           </div>

@@ -1,5 +1,21 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Eye, Image as ImageIcon, Loader2, MapPin, Pencil, Play, Plus, Save, Settings, Trash2, Upload } from "lucide-react";
+import {
+  ExternalLink,
+  Eye,
+  FileText,
+  Image as ImageIcon,
+  LayoutGrid,
+  Loader2,
+  MapPin,
+  Palette,
+  Pencil,
+  Play,
+  Plus,
+  Save,
+  Settings,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -321,34 +337,33 @@ const SettingsAdmin = () => {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl lg:text-3xl font-bold flex items-center gap-2"><Settings className="h-6 w-6 text-primary" /> ตั้งค่าเว็บไซต์</h1>
-        <p className="text-sm text-muted-foreground">จัดการเนื้อหาหน้าสาธารณะและช่องทางติดต่อออนไลน์</p>
+        <p className="text-sm text-muted-foreground">จัดหมวดหมู่เป็น 5 กลุ่มหลักเพื่อให้ค้นหาและปรับแต่งได้ง่ายในที่เดียว</p>
       </div>
 
       {loading ? (
         <div className="py-16 text-center text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin inline mr-2" />กำลังโหลด...</div>
       ) : (
-        <Tabs defaultValue="site" className="space-y-4">
-          <TabsList className="flex flex-wrap h-auto gap-1">
-            <TabsTrigger value="site">ตั้งค่าหลัก</TabsTrigger>
-            <TabsTrigger value="theme">ธีมและเทศกาล</TabsTrigger>
-            <TabsTrigger value="village">ตัวเลข & เบอร์ฉุกเฉิน</TabsTrigger>
-            <TabsTrigger value="map">แผนที่ Google Maps</TabsTrigger>
-            <TabsTrigger value="menu">เมนูเว็บไซต์</TabsTrigger>
-            <TabsTrigger value="layout">เลย์เอาต์</TabsTrigger>
-            <TabsTrigger value="info">เนื้อหาเว็บไซต์</TabsTrigger>
-            <TabsTrigger value="social">Social Links</TabsTrigger>
+        <Tabs defaultValue="site" className="space-y-5">
+          <TabsList className="flex flex-wrap h-auto gap-1.5 p-1.5 rounded-xl bg-secondary/70">
+            <TabsTrigger value="site" className="gap-1.5 rounded-lg">
+              <Settings className="h-4 w-4" /> ทั่วไป & แบนเนอร์
+            </TabsTrigger>
+            <TabsTrigger value="theme" className="gap-1.5 rounded-lg">
+              <Palette className="h-4 w-4" /> ธีม เทศกาล & ประกาศวิ่ง
+            </TabsTrigger>
+            <TabsTrigger value="structure" className="gap-1.5 rounded-lg">
+              <LayoutGrid className="h-4 w-4" /> เมนู & เลย์เอาต์หน้าเว็บ
+            </TabsTrigger>
+            <TabsTrigger value="village" className="gap-1.5 rounded-lg">
+              <MapPin className="h-4 w-4" /> แผนที่ ตัวเลข เบอร์ฉุกเฉิน & โซเชียล
+            </TabsTrigger>
+            <TabsTrigger value="info" className="gap-1.5 rounded-lg">
+              <FileText className="h-4 w-4" /> เนื้อหาหน้าข้อมูล
+            </TabsTrigger>
           </TabsList>
+
           <TabsContent value="theme" className="space-y-4">
             <ThemeSettingsTab />
-          </TabsContent>
-          <TabsContent value="village" className="space-y-4">
-            <VillageStatsAndEmergencyTab />
-          </TabsContent>
-          <TabsContent value="map" className="space-y-4">
-            <MapSettingsTab />
-          </TabsContent>
-          <TabsContent value="menu" className="space-y-4">
-            <MenuSettingsTab />
           </TabsContent>
           <TabsContent value="site" className="space-y-4">
             <Card className="p-4 md:p-5 space-y-5">
@@ -501,7 +516,8 @@ const SettingsAdmin = () => {
               <div className="flex justify-end"><Button variant="royal" onClick={saveSiteSettings} disabled={savingSettings || uploadingLogo}>{savingSettings ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} บันทึกการตั้งค่า</Button></div>
             </Card>
           </TabsContent>
-          <TabsContent value="layout" className="space-y-4">
+          <TabsContent value="structure" className="space-y-6">
+            <MenuSettingsTab />
             <Card className="p-4 md:p-5 space-y-6">
               <div>
                 <h3 className="font-display font-semibold text-lg mb-3">ส่วนท้าย (Footer)</h3>
@@ -742,23 +758,34 @@ const SettingsAdmin = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="social" className="space-y-4">
-            <div className="flex justify-end"><Button variant="royal" onClick={() => openSocial()}><Plus className="h-4 w-4" /> เพิ่มช่องทาง</Button></div>
-            <Card className="overflow-hidden">
-              <Table>
-                <TableHeader><TableRow><TableHead>ชื่อ</TableHead><TableHead>แพลตฟอร์ม</TableHead><TableHead>URL</TableHead><TableHead>แสดง</TableHead><TableHead className="text-right">จัดการ</TableHead></TableRow></TableHeader>
-                <TableBody>
-                  {socials.length === 0 ? <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">ไม่มีข้อมูล</TableCell></TableRow> : socials.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell className="font-medium">{row.label}</TableCell>
-                      <TableCell>{row.platform}</TableCell>
-                      <TableCell><a href={row.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline max-w-[260px] truncate"><ExternalLink className="h-3 w-3" />{row.url}</a></TableCell>
-                      <TableCell><Switch checked={row.is_active} onCheckedChange={() => toggleSocial(row)} /></TableCell>
-                      <TableCell className="text-right"><Button variant="ghost" size="icon" onClick={() => openSocial(row)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => removeSocial(row.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+          <TabsContent value="village" className="space-y-6">
+            <MapSettingsTab />
+            <VillageStatsAndEmergencyTab />
+
+            <Card className="p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display font-bold text-lg">ช่องทางออนไลน์ (Social Links)</h3>
+                  <p className="text-sm text-muted-foreground">ลิงก์ Facebook, LINE, อีเมล ที่แสดงในหน้าติดต่อเรา</p>
+                </div>
+                <Button variant="royal" size="sm" onClick={() => openSocial()}><Plus className="h-4 w-4" /> เพิ่มช่องทาง</Button>
+              </div>
+              <div className="rounded-xl border border-border overflow-hidden">
+                <Table>
+                  <TableHeader><TableRow><TableHead>ชื่อ</TableHead><TableHead>แพลตฟอร์ม</TableHead><TableHead>URL</TableHead><TableHead>แสดง</TableHead><TableHead className="text-right">จัดการ</TableHead></TableRow></TableHeader>
+                  <TableBody>
+                    {socials.length === 0 ? <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">ไม่มีข้อมูล</TableCell></TableRow> : socials.map((row) => (
+                      <TableRow key={row.id}>
+                        <TableCell className="font-medium">{row.label}</TableCell>
+                        <TableCell>{row.platform}</TableCell>
+                        <TableCell><a href={row.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline max-w-[260px] truncate"><ExternalLink className="h-3 w-3" />{row.url}</a></TableCell>
+                        <TableCell><Switch checked={row.is_active} onCheckedChange={() => toggleSocial(row)} /></TableCell>
+                        <TableCell className="text-right"><Button variant="ghost" size="icon" onClick={() => openSocial(row)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => removeSocial(row.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </Card>
           </TabsContent>
         </Tabs>

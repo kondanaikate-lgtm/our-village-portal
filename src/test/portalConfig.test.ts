@@ -23,7 +23,7 @@ describe("festival themes config", () => {
     expect(DEFAULT_THEME_CONFIG.heroTintFollowTheme).toBe(true);
     expect(DEFAULT_THEME_CONFIG.heroOverlayOpacity).toBe(78);
     expect(DEFAULT_THEME_CONFIG.effectIntensity).toBe("grand");
-    expect(resolveEffectiveEffect({ ...DEFAULT_THEME_CONFIG, preset: "new-year" })).toBe("snow");
+    expect(resolveEffectiveEffect({ ...DEFAULT_THEME_CONFIG, preset: "new-year" })).toBe("blizzard");
     expect(
       resolveEffectiveEffect({ ...DEFAULT_THEME_CONFIG, preset: "purple-gold", effectStyle: "snow" }),
     ).toBe("snow");

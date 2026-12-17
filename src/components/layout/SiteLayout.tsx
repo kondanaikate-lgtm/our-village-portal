@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { FestivalAmbientOverlay } from "./FestivalDecor";
+import { AnnouncementTicker } from "./AnnouncementTicker";
 import { FloatingQuickTools } from "./FloatingQuickTools";
 import { PwaInstallBanner } from "./PwaInstallBanner";
 
@@ -14,7 +15,8 @@ export const SiteLayout = ({ children }: SiteLayoutProps) => {
     <div className="min-h-screen flex flex-col bg-background relative">
       <FestivalAmbientOverlay />
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <AnnouncementTicker />
+      <main className="flex-1 relative z-10">{children}</main>
       <SiteFooter />
       <FloatingQuickTools />
       <PwaInstallBanner />

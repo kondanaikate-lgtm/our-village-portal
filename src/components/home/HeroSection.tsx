@@ -369,20 +369,20 @@ export const HeroSection = ({
 
         {/* Split Showcase Content (when overlay mode) */}
         {!isImageOnly && (
-          <div className="container relative z-10 py-12 sm:py-16 lg:py-20 pb-20 lg:pb-24">
-            <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] items-center">
+          <div className="container relative z-10 py-10 sm:py-14 lg:py-20 pb-16 sm:pb-20 lg:pb-24">
+            <div className="grid gap-8 lg:gap-10 lg:grid-cols-[1.18fr_0.82fr] items-center">
               {/* Left: Village identity, latest news pill & primary CTAs */}
-              <div className="space-y-5 animate-fade-in-up">
+              <div className="min-w-0 w-full space-y-5 animate-fade-in-up text-center lg:text-left">
                 {breakingNews && !isAdminPreview && (
                   <Link
                     to={buildNewsPath(breakingNews.slug)}
-                    className="group inline-flex items-center gap-2.5 max-w-full rounded-full bg-primary-deep/75 hover:bg-primary-deep/90 border border-accent/45 px-4 py-2 text-xs sm:text-sm text-primary-foreground backdrop-blur-md shadow-md transition-base"
+                    className="group inline-flex items-center gap-2 max-w-full rounded-full bg-primary-deep/75 hover:bg-primary-deep/90 border border-accent/45 px-3.5 py-1.5 text-xs sm:text-sm text-primary-foreground backdrop-blur-md shadow-md transition-base overflow-hidden"
                   >
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent text-accent-foreground px-2.5 py-0.5 text-[11px] font-bold shrink-0">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-accent text-accent-foreground px-2.5 py-0.5 text-[11px] font-bold shrink-0">
                       <Megaphone className="h-3 w-3" />
                       ข่าวล่าสุด
                     </span>
-                    <span className="truncate font-medium group-hover:text-accent transition-base">
+                    <span className="truncate font-medium group-hover:text-accent transition-base min-w-0">
                       {breakingNews.title}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-accent shrink-0 transition-transform group-hover:translate-x-0.5" />
@@ -390,21 +390,21 @@ export const HeroSection = ({
                 )}
 
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 text-accent font-medium text-sm">
+                  <div className="inline-flex items-center justify-center lg:justify-start gap-2 text-accent font-medium text-xs sm:text-sm">
                     <MapPin className="h-4 w-4 shrink-0" />
                     <span>{SITE_INFO.shortAddress}</span>
                   </div>
                   <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-primary-foreground leading-[1.15] text-balance">
                     {settings.siteName}
                   </h1>
-                  <p className="text-base sm:text-lg text-primary-foreground/90 max-w-2xl leading-relaxed">
+                  <p className="text-sm sm:text-lg text-primary-foreground/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                     {SITE_INFO.description}
                   </p>
                 </div>
 
                 {settings.heroShowCta && (
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <Button asChild size="xl" variant="hero" className="rounded-xl">
+                  <div className="flex flex-wrap justify-center lg:justify-start gap-3 pt-1">
+                    <Button asChild size="lg" variant="hero" className="rounded-xl sm:h-12 sm:px-8">
                       <Link to="/news">
                         <Newspaper className="h-5 w-5" />
                         อ่านข่าวสารล่าสุด
@@ -413,9 +413,9 @@ export const HeroSection = ({
                     </Button>
                     <Button
                       asChild
-                      size="xl"
+                      size="lg"
                       variant="outlineGold"
-                      className="rounded-xl bg-primary-deep/40 backdrop-blur-sm"
+                      className="rounded-xl sm:h-12 sm:px-8 bg-primary-deep/40 backdrop-blur-sm"
                     >
                       <Link to="/complaints">
                         <MessageSquareWarning className="h-5 w-5" />
@@ -426,8 +426,11 @@ export const HeroSection = ({
                 )}
               </div>
 
-              {/* Right: Prominent Village Headman Portrait Showcase */}
-              <div className="animate-fade-in-up" style={{ animationDelay: "120ms" }}>
+              {/* Right: Prominent Village Headman Portrait Showcase (centered cleanly on mobile) */}
+              <div
+                className="min-w-0 w-full flex justify-center animate-fade-in-up"
+                style={{ animationDelay: "120ms" }}
+              >
                 <HeadmanSpotlightCard profile={headman} variant="hero" />
               </div>
             </div>
